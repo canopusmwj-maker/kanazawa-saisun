@@ -1461,7 +1461,7 @@ const DESC_VINTAGE = '*ヴィンテージ商品のため、経年による使用
 
 function autoIntro(card) {
   const g = n => fieldVal(card, n), bp = brandParts(g('brand'));
-  const w = [g('era'), g('origin'), bp.jp || bp.en, g('item_type')].filter(Boolean).join(' ');
+  const w = [g('era'), originMade(g('origin')), bp.jp || bp.en, g('item_type')].filter(Boolean).join(' ');
   return w ? w + 'になります。' : '';
 }
 
