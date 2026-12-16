@@ -1,0 +1,1872 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="採寸メモ GROOVY">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1D5A47">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADOElEQVR4nO3czU0cQRSF0cZyFi0xYSBBAE4GQSxIJOMAWBAGC/LwwhLGMHeYnxbz+tU5C4Rmgeiqb6opuuDi8vpugm1+bH0VxMEu4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iH5Ohb08PUwD2NzcTyVd1PwXDINkUTyRireVAcuYSl51uTgKjtGw114rjmqjM/gI1IqDUgrFUepNc0Z1xqFQHFQjDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHKzzb2WT388v0wr9utpMq2LlIBIHkTiIxEEkDiJx0Gsru7o94UpZOYjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJx0OvBmzOk38PKQSQOInEQiYNIHETioNdWdnV7wpWychCJg0gcROIgEgeROIjEQSQOInEQiYNIHETioNeDN2dIv4eVg0gcROIgEgeROIjEQa+tbKk94Xx79fr4PHVk5TjJfHv19rEfcRxvftdEyz7EcaT5Uw39+hDHMebQQbM+xHGweWcBnfoQx2HmPea+TR/iOMC836y32dmKY1/zYGWs9Zdg32ze+zbRqQwrx9fmUcsQxxfmgcsQxy7z2GWII5qHL8MPpNsNuDHZysrxkTLeiOM/ynhPHP8oo2EcizzLUEbDOBY5i6WMhnEschZLGQ3jWOQsljIaxrHIWSxlNIxjkbNYymgYxyJnsZTRM449J2zHfUcZbeM4pQ+P0/rHcVwfyhgljkP7UMZYcZz+88fRX3AQ645jwel8fXxWRrc4FulDFm3jOHF2ldE8jqPnWBlDxHHETCtjoDgOmm9lDBfH1lnf5xWGiOPD3P/9/PMrDBrHjiaUsb+2cbibtIpjc3N/7m+hhE2ZcSgUB9XUiqPOm+ZcSo1ArTiqjc7g114ujoJjNOxVX1xe301VvTw9TAPY1MtiBXFwXhVvKxQhDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDKfkD0FrUqBqq61YAAAAASUVORK5CYII=">
+<title>商品採寸メモ（GROOVY）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg:           #EEF1F6;
+  --paper:        #FFFFFF;
+  --ink:          #18202E;
+  --ink-mid:      #4A5568;
+  --ink-light:    #8A9BB5;
+  --accent:       #1E3A6E;
+  --accent-2:     #2B54A8;
+  --accent-light: #E6EBF5;
+  --rule:         #C0CCDC;
+  --rule-light:   #DDE4EF;
+  --neko-color:   #1A6B36;
+  --input-bg:     #F4F7FC;
+  --input-border: #B8C8E0;
+  --input-focus:  #2B54A8;
+  --garment-fill:   #EDF1F8;
+  --garment-stroke: #2B4590;
+  --card-border-l:  #1E3A6E;
+  --row-stripe:   #F8FAFD;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1320; --paper: #16202E; --ink: #DDE6F0; --ink-mid: #8A9BB5;
+    --ink-light: #5A6E8A; --accent: #5580C8; --accent-2: #4A70B8;
+    --accent-light: #1A2438; --rule: #28364E; --rule-light: #1E2C40;
+    --neko-color: #36A85E; --input-bg: #1A2A3A; --input-border: #2E4060;
+    --input-focus: #5580C8; --garment-fill: #1A2A40; --garment-stroke: #5580C8;
+    --card-border-l: #5580C8; --row-stripe: #141E2E;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ===== 入力部品 ===== */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--input-bg);
+  border: 1.5px solid var(--input-border);
+  border-radius: 5px;
+  padding: 6px 9px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  line-height: 1.4;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px rgba(43,84,168,0.12);
+}
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+select { cursor: pointer; }
+
+/* ===== ヘッダーバー ===== */
+.app-header {
+  background: var(--accent);
+  color: #fff;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+.app-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.tab-btn {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover:not(.active) { background: rgba(255,255,255,0.12); color: #fff; }
+.tab-btn.active { background: #fff; color: var(--accent); border-color: #fff; }
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.btn {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-add    { background: #fff; color: var(--accent); }
+.btn-export { background: #1A6B36; color: #fff; }
+.btn-clear  { background: transparent; color: rgba(255,255,255,0.7); border: 1.5px solid rgba(255,255,255,0.3); }
+
+/* ===== メタ情報バー ===== */
+.meta-bar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.meta-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-mid);
+  white-space: nowrap;
+}
+.meta-field input { width: 140px; font-size: 13px; }
+.type-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-light);
+  padding: 4px 12px;
+  border-radius: 99px;
+  letter-spacing: 0.04em;
+}
+.count-badge {
+  font-size: 11px;
+  color: var(--ink-light);
+  font-weight: 600;
+}
+
+/* ===== メインコンテンツ ===== */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px 60px;
+}
+
+/* ===== アイテムカード ===== */
+.item-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--card-border-l);
+  border-radius: 6px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  position: relative;
+}
+.item-card:hover { box-shadow: 0 2px 12px rgba(30,58,110,0.08); }
+
+.card-header {
+  background: var(--accent-light);
+  padding: 6px 14px 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--rule-light);
+}
+.card-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  width: 22px;
+  flex-shrink: 0;
+}
+.btn-remove {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-light);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+.btn-remove:hover { background: #FFEAEA; color: #C0392B; border-color: #C0392B; }
+
+/* カード本体グリッド */
+.card-body {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+}
+.card-fields { padding: 14px 16px; }
+.card-damage {
+  border-left: 1px solid var(--rule-light);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* フィールドグリッド */
+.fields-grid {
+  display: grid;
+  gap: 10px;
+}
+/* Row1: 品番・ネコポス・ランク・価格 */
+.row-1 { grid-template-columns: 200px 130px 1fr 170px; }
+/* Row2: サイズ・生産国・年代・ブランド（狭）・アイテム種別①（広） */
+.row-2 { grid-template-columns: 80px 80px 80px 0.7fr 2fr; }
+/* Row3: アイテム種別②（①同幅）・検索ワード①②・柄・カラー */
+.row-3 { grid-template-columns: 2fr 1.6fr 1.6fr 0.9fr 0.9fr; }
+/* Row4パンツ: 股上・股下 */
+.row-4p { grid-template-columns: 90px 90px; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.field-label.req::after {
+  content: '*';
+  color: #C0392B;
+  font-size: 9px;
+}
+
+/* コピーボタン */
+.copy-btn {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-light);
+  cursor: pointer;
+  line-height: 1.4;
+  flex-shrink: 0;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+  white-space: nowrap;
+}
+.copy-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+.copy-btn:active { transform: scale(0.95); }
+
+/* ランク選択 */
+.rank-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-top: 4px;
+}
+.rank-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: transparent;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+}
+.rank-btn:hover { background: var(--accent-light); }
+.rank-btn.selected { background: var(--accent); color: #fff; }
+
+/* ネコポス */
+.neko-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+.neko-wrap input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--neko-color);
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.neko-wrap input[type="checkbox"]:focus { box-shadow: none; }
+.neko-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--neko-color);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 価格 */
+.price-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.price-wrap .yen {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-mid);
+  flex-shrink: 0;
+}
+.price-wrap input { text-align: right; }
+
+/* ダメージエリア */
+.damage-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+/* モードボタン */
+.marker-mode {
+  display: flex;
+  gap: 4px;
+}
+.mode-btn {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  flex: 1;
+}
+.mode-btn.shimi-active  { background: #FDECEA; color: #C0392B; border-color: #C0392B; }
+.mode-btn.damage-active { background: #E6EBF5; color: var(--accent); border-color: var(--accent); }
+
+/* イラストキャンバス */
+.garment-illust {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.g-view { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.g-view-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ink-light);
+  letter-spacing: 0.06em;
+}
+.garment-canvas {
+  position: relative;
+  display: inline-block;
+  cursor: crosshair;
+  border-radius: 4px;
+  transition: box-shadow 0.15s;
+}
+.garment-canvas:hover { box-shadow: 0 0 0 2px var(--accent-2); }
+.garment-canvas svg { display: block; }
+
+.g-fill   { fill: var(--garment-fill); }
+.g-stroke { fill: none; stroke: var(--garment-stroke); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.g-detail { fill: none; stroke: var(--garment-stroke); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; }
+
+/* マーカー */
+.g-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  text-shadow: 0 0 3px rgba(255,255,255,0.9);
+  transition: transform 0.1s;
+  pointer-events: all;
+}
+.g-marker:hover { transform: translate(-50%,-50%) scale(1.3); }
+.g-marker.shimi  { color: #C0392B; }
+.g-marker.damage { color: #1E3A6E; }
+
+/* ゾーンリスト */
+.zone-list {
+  font-size: 9px;
+  color: var(--ink-mid);
+  line-height: 1.7;
+  background: var(--row-stripe);
+  border: 1px solid var(--rule-light);
+  border-radius: 4px;
+  padding: 4px 7px;
+  min-height: 28px;
+}
+.zone-list .z-shimi  { color: #C0392B; font-weight: 700; }
+.zone-list .z-damage { color: #1E3A6E; font-weight: 700; }
+
+/* メモ欄 */
+.damage-memo textarea {
+  resize: vertical;
+  min-height: 44px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.damage-hint {
+  font-size: 9px;
+  color: var(--ink-light);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1A6B36;
+  color: #fff;
+  padding: 11px 20px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  z-index: 200;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===== v3: 採寸・タイトル ===== */
+.row-2 { grid-template-columns: 80px 80px 80px 1.2fr 2fr; }
+.row-3 { grid-template-columns: 2fr 1.6fr 1.6fr 0.9fr 1.2fr; }
+.row-4t { grid-template-columns: 104px repeat(4, 80px) 112px; }
+.row-4p6 { grid-template-columns: repeat(6, 84px); }
+.item-card input:disabled { background: var(--rule-light); color: var(--ink-light); cursor: not-allowed; }
+.ms-row { display: grid; grid-template-columns: 1fr 54px; gap: 10px; align-items: start; padding: 4px 0 8px; }
+.ms-lines { display: grid; grid-template-columns: 1fr; gap: 0; font-size: 12px; line-height: 1.6; max-width: 560px; }
+.ms-lines .k { color: var(--ink-mid); font-weight: 600; }
+.ms-miss { color: var(--ink-light); font-style: normal; }
+.sec-label { font-size: 10px; font-weight: 700; color: var(--ink-mid); letter-spacing: 0.06em;
+  margin: 14px 0 8px; padding-top: 10px; border-top: 1px dashed var(--rule-light); display: flex; gap: 8px; align-items: baseline; }
+.sec-label small { font-weight: 500; color: var(--ink-light); letter-spacing: 0; }
+.card-titles { border-top: 1px solid var(--rule); padding: 8px 16px 8px; background: var(--row-stripe); }
+.tt-head { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; margin-bottom: 4px; display: flex; gap: 8px; align-items: baseline; }
+.tt-head small { font-weight: 500; color: var(--ink-light); letter-spacing: 0; }
+.tt-row { display: grid; grid-template-columns: 96px 1fr 124px 54px; gap: 10px; align-items: start; padding: 6px 0; border-top: 1px solid var(--rule-light); }
+.tt-mall { font-size: 11px; font-weight: 700; color: var(--ink-mid); padding-top: 1px; }
+.tt-text { font-size: 12px; line-height: 1.55; word-break: break-all; user-select: text; }
+.tt-note { font-size: 10.5px; color: var(--ink-light); margin-top: 1px; line-height: 1.5; }
+.tt-note.over { color: #C0392B; font-weight: 600; }
+.tt-count { font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-mid); white-space: nowrap; padding-top: 1px; }
+.tt-count b { font-size: 13px; color: var(--ink); font-weight: 700; }
+.tt-count.over b { color: #C0392B; }
+.tt-count small { margin-left: 3px; color: var(--ink-light); font-size: 10px; }
+.tt-copy { font-family: 'Noto Sans JP', sans-serif; font-size: 10px; font-weight: 700; padding: 3px 0; border-radius: 4px;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink-mid); cursor: pointer; }
+.tt-copy:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+.tt-copy.done { background: #D4EDDA; color: #1A6B36; border-color: #1A6B36; }
+.tt-empty { font-size: 11px; color: var(--ink-light); padding: 6px 0 2px; border-top: 1px solid var(--rule-light); }
+body.hide-titles .card-titles { display: none; }
+.meta-field input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+
+/* ===== v3b: 状態文（マーク連動） ===== */
+.zone-list { display: flex; flex-direction: column; gap: 3px; font-size: 10px; }
+.mk-row { display: grid; grid-template-columns: 1fr 74px 62px; gap: 4px; align-items: center; }
+.mk-z { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.mk-row select { font-family: 'Noto Sans JP', sans-serif; font-size: 10px; padding: 2px 2px; border: 1px solid var(--input-border);
+  border-radius: 3px; background: var(--input-bg); color: var(--ink); min-width: 0; }
+.tt-cond { padding: 2px 0 8px; }
+.cond-row { display: grid; grid-template-columns: 1fr 54px; gap: 10px; align-items: start; }
+.cond-row textarea { min-height: 58px; font-size: 12px; line-height: 1.6; }
+.cond-btns { display: grid; gap: 4px; }
+
+.row-5 { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+.row-5 select { width: 100%; }
+.tt-warn { font-size: 11px; color: #C0392B; font-weight: 600; padding: 2px 0 6px; }
+.tt-type { font-size: 11px; color: var(--ink-mid); padding: 2px 0 6px; }
+.tt-type b { color: var(--accent); }
+
+/* ===== v3d: iPad・スマホ ===== */
+@media (max-width: 960px) {
+  body { -webkit-text-size-adjust: 100%; }
+  .app-header { flex-wrap: wrap; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; }
+  .tabs { flex: 1 1 100%; order: 3; overflow-x: auto; padding-bottom: 2px; }
+  .tab-btn { padding: 9px 16px; }
+  .header-actions { margin-left: auto; }
+  .btn { padding: 10px 16px; }
+  .meta-bar { flex-wrap: wrap; padding: 8px 12px; gap: 8px 16px; }
+  .meta-field input { font-size: 16px; }
+  .main { padding: 12px 10px 80px; }
+  .card-body { grid-template-columns: 1fr; }
+  .card-damage { border-left: none; border-top: 1px solid var(--rule-light); padding: 12px 14px; }
+  .card-fields { padding: 12px 14px; }
+  .row-1 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px 14px; }
+  .row-1 > :nth-child(3) { grid-column: 1; } .row-1 > :nth-child(4) { grid-column: 2; }
+  .row-2 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .row-2 > :nth-child(4), .row-2 > :nth-child(5) { grid-column: span 3; }
+  .row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .row-3 > :nth-child(1) { grid-column: span 2; }
+  .row-4t, .row-4p6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row-5 { grid-template-columns: 1fr !important; }
+  input[type="text"], input[type="number"], select, textarea { font-size: 16px; min-height: 42px; }
+  .rank-btn { width: 42px; height: 42px; font-size: 15px; }
+  .neko-wrap input[type="checkbox"] { width: 24px; height: 24px; }
+  .copy-btn { padding: 4px 9px; font-size: 11px; }
+  .mode-btn { padding: 11px 10px; font-size: 13px; }
+  .garment-illust { gap: 28px; }
+  .garment-canvas svg { width: 130px; height: auto; }
+  .g-marker { font-size: 20px; }
+  .mk-row { grid-template-columns: 1fr 96px 84px; }
+  .mk-row select { font-size: 13px; min-height: 36px; }
+  .tt-row { grid-template-columns: 76px 1fr 92px 56px; }
+  .tt-text { font-size: 13px; }
+  .tt-copy { padding: 8px 0; font-size: 12px; }
+  .cond-row, .ms-row { grid-template-columns: 1fr 60px; }
+  .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 600px) {
+  .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .row-2 > :nth-child(3), .row-2 > :nth-child(4), .row-2 > :nth-child(5) { grid-column: span 2; }
+  .row-3 { grid-template-columns: 1fr !important; } .row-3 > :nth-child(1) { grid-column: auto; }
+  .row-4t, .row-4p6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tt-row { grid-template-columns: 1fr 70px; } .tt-row > :first-child { grid-column: 1 / -1; }
+}
+/* ===== v3e: PC入力画面（左に品番一覧・右に1点） ===== */
+.side, .pager { display: none; }
+.measure-wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; }
+.guide { width: 236px; height: auto; flex: none; }
+.guide .body { fill: var(--garment-fill); stroke: var(--garment-stroke); stroke-width: 1.2; stroke-linejoin: round; }
+.guide .ln { stroke: var(--ink-mid); stroke-width: 1; fill: none; }
+.guide text { font-size: 10px; fill: var(--ink-mid); font-family: 'Noto Sans JP', sans-serif; font-weight: 600;
+  paint-order: stroke; stroke: var(--garment-fill); stroke-width: 3px; }
+.guide .on .ln { stroke: #C0392B; stroke-width: 2.6; }
+.guide .on text { fill: #C0392B; font-weight: 700; font-size: 12px; }
+.guide .rg, .guide.is-raglan .nrg { display: none; }
+.guide.is-raglan .rg { display: inline; }
+@media (min-width: 961px) {
+  .layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); align-items: start; }
+  .side { display: block; position: sticky; top: 57px; height: calc(100vh - 57px); overflow-y: auto;
+    padding: 16px 12px; border-right: 1px solid var(--rule); background: var(--paper); }
+  .side-sum { font-size: 12px; font-weight: 600; color: var(--ink-mid); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  .side-sum b { font-size: 18px; color: var(--ink); }
+  .side-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .no { font: 600 12px/1 'Noto Sans JP', sans-serif; font-variant-numeric: tabular-nums; padding: 9px 0; border-radius: 4px;
+    border: 1px dashed var(--rule); background: transparent; color: var(--ink-light); cursor: pointer; }
+  .no.part { border: 1px solid #B7862A; background: rgba(214,158,46,0.16); color: var(--ink); }
+  .no.done { border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  .no.cur { outline: 2px solid #C0392B; outline-offset: 1px; }
+  .side-key { display: grid; gap: 4px; margin-top: 14px; font-size: 11px; color: var(--ink-mid); }
+  .side-key span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px;
+    border: 1px dashed var(--rule); }
+  .side-key .k-part::before { border: 1px solid #B7862A; background: rgba(214,158,46,0.3); }
+  .side-key .k-done::before { border: 1px solid var(--accent); background: var(--accent); }
+  .item-card:not(.current) { display: none; }
+  .main { width: 100%; padding: 16px 24px 0; }
+  .measure-wrap .fields-grid { grid-template-columns: repeat(3, 100px); }
+  .pager-wrap { position: sticky; bottom: 0; padding-top: 0; padding-bottom: 0; z-index: 20; }
+  .pager { display: flex; gap: 12px; align-items: center; padding: 10px 0; background: var(--bg); border-top: 1px solid var(--rule); }
+  .pager .btn { border: 1px solid var(--rule); background: var(--paper); color: var(--ink); padding: 10px 20px; }
+  .pager .btn.next { background: var(--accent); border-color: var(--accent); color: #fff; margin-left: auto; }
+  .pager small { font-size: 11px; color: var(--ink-light); }
+  .toast { bottom: 72px; }
+}
+/* ===== v3f: 前の値ボタン・ブランド一覧 ===== */
+.field-label .copy-btn { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-transform: none; letter-spacing: 0; }
+.copy-btn[hidden] { display: none; }
+.field-label { min-height: 17px; }
+.brand-wrap { display: flex; gap: 4px; }
+.brand-wrap input { flex: 1; min-width: 0; }
+.brand-wrap .brand-pick { width: 56px; flex: none; padding-left: 6px; padding-right: 2px; }
+@media (min-width: 961px) { .row-2 { grid-template-columns: 88px 100px 88px 2fr 1.5fr; }
+  .row-3 { grid-template-columns: 1.7fr 1.4fr 1.4fr 0.8fr minmax(128px, 1fr); } }
+
+/* ===== BASE版：店ごとの色・写真・商品名／説明文 ===== */
+:root { --accent: #1D5A47; --accent-2: #2A7A60; --card-border-l: #1D5A47; --input-focus: #2A7A60; --accent-light: #E3F0EB; }
+.shop-tag { margin-left: 10px; padding: 2px 8px; border: 1px solid rgba(255,255,255,0.6); border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; vertical-align: 1px; }
+.row-7 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 140px; gap: 10px; }
+.field-hint { font-weight: 500; color: var(--ink-light); letter-spacing: 0; text-transform: none; }
+.tt-count { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-mid); margin-top: 4px; }
+.tt-count.over { color: #C0392B; font-weight: 700; }
+.cond-row textarea.tall { min-height: 280px; }
+.card-photos { border-top: 1px solid var(--rule); padding: 10px 16px 12px; }
+.ph-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.ph-head b { font-size: 12px; color: var(--accent); }
+.ph-head small { font-size: 11px; color: var(--ink-light); }
+.ph-stat { font-size: 11px; color: var(--ink-mid); }
+.ph-add { font-family: 'Noto Sans JP', sans-serif; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 4px; border: 1px solid var(--accent); background: var(--paper); color: var(--accent); cursor: pointer; }
+.ph-add:hover { background: var(--accent-light); }
+.ph-zone { border: 1px dashed var(--rule); border-radius: 6px; padding: 8px; min-height: 64px; }
+.ph-zone.drag { border-color: var(--accent); background: var(--accent-light); }
+.ph-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.ph-empty { font-size: 12px; color: var(--ink-light); padding: 14px 4px; }
+.ph { position: relative; border: 1px solid var(--rule); border-radius: 4px; background: #fff; overflow: hidden; }
+.ph img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: contain; background: #fff; }
+.ph-n { position: absolute; left: 4px; top: 4px; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 1px 5px; border-radius: 3px; background: rgba(24,32,46,0.72); color: #fff; }
+.ph:first-child .ph-n { background: var(--accent); }
+.ph-b { display: flex; border-top: 1px solid var(--rule-light); }
+.ph-b button { flex: 1; font-family: inherit; font-size: 12px; padding: 6px 0; border: 0; background: transparent; color: var(--ink-mid); cursor: pointer; }
+.ph-b button + button { border-left: 1px solid var(--rule-light); }
+.ph-b button:hover { background: var(--accent-light); color: var(--accent); }
+.ph-b button.x:hover { background: #FFEAEA; color: #C0392B; }
+@media (max-width: 960px) { .row-7 { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="app-header">
+  <div class="app-title">商品採寸メモ<span class="shop-tag">GROOVY</span></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tc',this)">Tシャツ</button>
+    <button class="tab-btn" onclick="switchTab('sc',this)">シャツ</button>
+    <button class="tab-btn" onclick="switchTab('jc',this)">ジャケット</button>
+    <button class="tab-btn" onclick="switchTab('pc',this)">パンツ</button>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-export" onclick="exportBundle()">↓ 出品データを書き出す</button>
+    <button class="btn btn-clear"  onclick="document.getElementById('csv-file').click()">↑ 読み込み</button>
+    <input type="file" id="csv-file" accept=".json,application/json" hidden onchange="importBundle(this)">
+    <button class="btn btn-add"    onclick="addItem()">＋ 追加</button>
+    <button class="btn btn-clear"  onclick="clearAll()">✕ クリア</button>
+  </div>
+</div>
+
+<!-- メタバー -->
+<div class="meta-bar">
+  <div class="meta-field">
+    品番の頭
+    <input type="text" id="meta-prefix" placeholder="fc / gr" style="width:130px" oninput="applyStartNum()">
+  </div>
+  <div class="meta-field">
+    開始品番番号
+    <input type="text" id="meta-start-num" placeholder="例: 231" style="width:90px" oninput="applyStartNum()">
+  </div>
+  <div class="meta-field">シーズン <input type="text" id="meta-season" placeholder="26AW" style="width:84px" oninput="saveSeason()"></div>
+  <div class="count-badge" id="count-lbl">0 件</div>
+  <label class="meta-field" style="cursor:pointer"><input type="checkbox" id="meta-titles" checked onchange="applyTitleToggle()"> 商品名・説明文を表示</label>
+  <div class="type-badge" id="type-badge">Tシャツ（tc品番）</div>
+</div>
+
+<!-- メインコンテンツ -->
+<div class="layout">
+  <aside class="side" aria-label="品番の一覧">
+    <div class="side-sum" id="side-sum"></div>
+    <div class="side-grid" id="side-grid"></div>
+    <div class="side-key"><span>未入力</span><span class="k-part">入力途中（必須の抜けあり）</span><span class="k-done">必須は入力済み</span></div>
+  </aside>
+  <div>
+    <div class="main" id="items-container"></div>
+    <div class="main pager-wrap"><div class="pager">
+      <button class="btn" type="button" onclick="step(-1)">← 前の商品</button>
+      <small>Enter：次の欄　⌘＋Enter：次の商品　⌘＋Shift＋Enter：前の商品</small>
+      <button class="btn next" type="button" onclick="step(1)">次の商品 →</button>
+    </div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SVG_DATA = {
+  tc: {
+    label:'Tシャツ', prefix:['tc'],
+    front:`<svg viewBox="0 0 62 74" width="76" height="91"><path class="g-fill" d="M21,6 L10,10 L0,22 L5,32 L18,26 L18,72 L44,72 L44,26 L57,32 L62,22 L52,10 L41,6 Q31,17 21,6Z"/><path class="g-stroke" d="M21,6 L10,10 L0,22 L5,32 L18,26 L18,72 L44,72 L44,26 L57,32 L62,22 L52,10 L41,6 Q31,17 21,6Z"/></svg>`,
+    back: `<svg viewBox="0 0 62 74" width="76" height="91"><path class="g-fill" d="M21,6 L10,10 L0,22 L5,32 L18,26 L18,72 L44,72 L44,26 L57,32 L62,22 L52,10 L41,6 Q31,10 21,6Z"/><path class="g-stroke" d="M21,6 L10,10 L0,22 L5,32 L18,26 L18,72 L44,72 L44,26 L57,32 L62,22 L52,10 L41,6 Q31,10 21,6Z"/></svg>`,
+  },
+  sc: {
+    label:'シャツ', prefix:['sc','hsc'],
+    front:`<svg viewBox="0 0 62 84" width="70" height="95"><path class="g-fill" d="M22,5 L8,10 L0,26 L0,46 L14,40 L14,82 L48,82 L48,40 L62,46 L62,26 L54,10 L40,5 L31,28 Z"/><path class="g-stroke" d="M22,5 L8,10 L0,26 L0,46 L14,40 L14,82 L48,82 L48,40 L62,46 L62,26 L54,10 L40,5 L31,28 L22,5"/><path class="g-detail" d="M22,5 Q31,11 40,5"/><path class="g-detail" d="M22,5 L14,22 M40,5 L48,22"/><path class="g-detail" d="M31,28 L31,82"/></svg>`,
+    back: `<svg viewBox="0 0 62 84" width="70" height="95"><path class="g-fill" d="M22,5 L8,10 L0,26 L0,46 L14,40 L14,82 L48,82 L48,40 L62,46 L62,26 L54,10 L40,5 Q31,10 22,5Z"/><path class="g-stroke" d="M22,5 L8,10 L0,26 L0,46 L14,40 L14,82 L48,82 L48,40 L62,46 L62,26 L54,10 L40,5 Q31,10 22,5Z"/><path class="g-detail" d="M31,5 L31,82"/></svg>`,
+  },
+  jc: {
+    label:'ジャケット', prefix:['jc','hjc'],
+    front:`<svg viewBox="0 0 64 88" width="70" height="96"><path class="g-fill" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 L32,34 Z"/><path class="g-stroke" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 L32,34 L22,6"/><path class="g-detail" d="M22,6 Q32,12 42,6"/><path class="g-detail" d="M22,6 L14,26 L24,40 L32,34 M42,6 L50,26 L40,40 L32,34"/><path class="g-detail" d="M32,34 L32,86"/><path class="g-detail" d="M16,58 L22,58 M16,64 L22,64"/></svg>`,
+    back: `<svg viewBox="0 0 64 88" width="70" height="96"><path class="g-fill" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 Q32,11 22,6Z"/><path class="g-stroke" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 Q32,11 22,6Z"/><path class="g-detail" d="M32,6 L32,86"/><path class="g-detail" d="M14,50 Q20,60 14,70 M50,50 Q44,60 50,70"/></svg>`,
+  },
+  pc: {
+    label:'パンツ', prefix:['pc','hpc'],
+    front:`<svg viewBox="0 0 60 92" width="68" height="104"><path class="g-fill" d="M6,4 L6,14 L54,14 L54,4 Z M6,14 L4,90 L28,90 L30,36 L32,90 L56,90 L54,14 Z"/><rect class="g-fill" x="6" y="4" width="48" height="10"/><path class="g-stroke" d="M6,4 L6,14 L4,90 L28,90 L30,36 L32,90 L56,90 L54,14 L54,4"/><path class="g-detail" d="M6,4 L54,4"/><path class="g-detail" d="M6,14 L54,14"/><path class="g-detail" d="M30,14 L30,36"/><path class="g-detail" d="M12,18 L22,22 M12,22 L20,25"/></svg>`,
+    back: `<svg viewBox="0 0 60 92" width="68" height="104"><path class="g-fill" d="M6,4 L54,4 L54,14 L56,90 L32,90 L30,36 L28,90 L4,90 L6,14 Z"/><path class="g-stroke" d="M6,4 L54,4 L54,14 L56,90 L32,90 L30,36 L28,90 L4,90 L6,14 L6,4"/><path class="g-detail" d="M6,14 L54,14"/><path class="g-detail" d="M16,8 Q30,18 44,8"/><path class="g-detail" d="M18,20 L28,24 M44,20 L34,24"/></svg>`,
+  },
+};
+
+
+let currentType = 'tc';
+let counter = 0;
+
+function switchTab(type, btn) {
+  currentType = type;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cfg = SVG_DATA[type];
+  document.getElementById('type-badge').textContent = `${cfg.label}`;
+  document.getElementById('meta-prefix').value = shopPrefix(type);
+  if (!loadData()) renderAll(10);
+}
+
+// コピーボタンHTML生成
+function cb(fieldName) {
+  return `<button class="copy-btn" onclick="copyPrev(this,'${fieldName}')" tabindex="-1">↑前</button>`;
+}
+
+function buildCard(id) {
+  const cfg  = SVG_DATA[currentType];
+  const isPC = (currentType === 'pc');
+  const ph1  = isPC ? 'デニムパンツ / ハーフパンツ 等' : 'CLASSIC FIT 長袖ボタンダウンシャツ 等';
+  const ph2  = isPC ? 'ジーンズ / ストレート 等' : 'BDシャツ / プリントTシャツ 等';
+  const phSize = isPC ? 'W44/L32' : 'XL';
+  const mf = (name, label, ph) => `<div class="field"><div class="field-label">${label}</div><input type="number" step="0.5" min="0" inputmode="decimal" name="${name}" placeholder="${ph}"></div>`;
+  const rowPants = `
+        <div class="sec-label">採寸（cm）<small>平置きで測る。${isPC ? 'ウエスト' : '身幅'}は片側の長さを入れる（実寸は2倍で自動計算）${isPC ? '' : '。ラグラン袖は「ラグラン袖」にチェック（肩幅・袖丈なし／裄丈を入力）'}</small></div>
+        <div class="measure-wrap"><div class="fields-grid ${isPC ? 'row-4p6' : 'row-4t'}">
+          ${isPC
+            ? mf('waist','ウエスト（片側）','46') + mf('rise','股上','30') + mf('inseam','股下','76') + mf('thigh','ワタリ','34') + mf('hem','裾幅','22') + mf('total_length','総丈','')
+            : `<div class="field"><div class="field-label">袖の種類</div><div class="neko-wrap"><input type="checkbox" name="raglan" id="raglan-${id}"><label class="neko-lbl" style="color:var(--accent)" for="raglan-${id}">ラグラン袖</label></div></div>`
+              + mf('shoulder','肩幅','52') + mf('body_width','身幅（片側）','60') + mf('length','着丈','72') + mf('sleeve','袖丈','62') + mf('yuki','裄丈（ラグランのみ）','88')}
+        </div>${guideSVG(isPC)}</div>`;
+
+  return `
+  <div class="item-card" data-id="${id}" data-type="${currentType}">
+    <div class="card-header">
+      <span class="card-num">${id}</span>
+      <!-- Row1: 品番・ネコポス・ランク・価格 -->
+      <div class="fields-grid row-1" style="flex:1">
+        <div class="field">
+          <div class="field-label req">品番 ${cb('hinsban')}</div>
+          <input type="text" name="hinsban" placeholder="${shopPrefix(currentType)}-0001">
+        </div>
+        <div class="field">
+          <div class="field-label">在庫数</div>
+          <input type="number" name="stock" min="1" step="1" value="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <div class="field-label req">状態ランク ${cb('rank')}</div>
+          <div class="rank-row">
+            <button class="rank-btn" onclick="selRank(this,'S',${id})">S</button>
+            <button class="rank-btn" onclick="selRank(this,'A',${id})">A</button>
+            <button class="rank-btn" onclick="selRank(this,'B',${id})">B</button>
+            <button class="rank-btn" onclick="selRank(this,'C',${id})">C</button>
+          </div>
+          <input type="hidden" name="rank">
+        </div>
+        <div class="field">
+          <div class="field-label req">販売価格 ${cb('price')}</div>
+          <div class="price-wrap">
+            <span class="yen">¥</span>
+            <input type="number" name="price" placeholder="3800">
+          </div>
+        </div>
+      </div>
+      <button class="btn-remove" onclick="removeCard(${id})">削除</button>
+    </div>
+    <div class="card-body">
+      <div class="card-fields">
+        <!-- Row2: サイズ・生産国・年代・ブランド（狭）・アイテム種別①（広） -->
+        <div class="fields-grid row-2" style="margin-bottom:10px">
+          <div class="field"><div class="field-label">サイズ ${cb('size')}</div><input type="text" name="size" placeholder="${phSize}"></div>
+          <div class="field"><div class="field-label">生産国 ${cb('origin')}</div><input type="text" name="origin" placeholder="USA製"></div>
+          <div class="field"><div class="field-label">年代 ${cb('era')}</div><input type="text" name="era" placeholder="90's"></div>
+          <div class="field"><div class="field-label">ブランド ${cb('brand')}</div><div class="brand-wrap"><input type="text" name="brand" list="brand-list" autocomplete="off" placeholder="カーハート Carhartt"><select class="brand-pick" onchange="pickBrand(this)" title="一覧から選ぶ" aria-label="ブランドを一覧から選ぶ">${brandOptions()}</select></div></div>
+          <div class="field"><div class="field-label req">アイテム種別① ${cb('item_type')}</div><input type="text" name="item_type" placeholder="${ph1}"></div>
+        </div>
+        <!-- Row3: アイテム種別②（①同幅）・検索ワード①②・柄・カラー -->
+        <div class="fields-grid row-3">
+          <div class="field"><div class="field-label">アイテム種別② ${cb('item_type2')}</div><input type="text" name="item_type2" placeholder="${ph2}"></div>
+          <div class="field"><div class="field-label">検索ワード① ${cb('keywords1')}</div><input type="text" name="keywords1" placeholder="自由入力"></div>
+          <div class="field"><div class="field-label">検索ワード② ${cb('keywords2')}</div><input type="text" name="keywords2" placeholder="自由入力"></div>
+          <div class="field"><div class="field-label">柄 ${cb('pattern')}</div><input type="text" name="pattern" placeholder="プリント"></div>
+          <div class="field"><div class="field-label">カラー ${cb('color')}</div><select name="color">${colorOptions()}</select></div>
+        </div>
+        <div class="fields-grid row-5" style="margin-top:10px">
+          <div class="field"><div class="field-label">商品種別<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（ふつうは自動判定。違うときだけ選ぶ）</span></div>
+            <select name="type_key">${typeOptions(isPC)}</select></div>
+          <div class="field"><div class="field-label">テイスト</div>
+            <select name="taste">${TASTE_LIST.map(t => `<option>${t}</option>`).join('')}</select></div>
+        </div>
+        <div class="fields-grid row-7" style="margin-top:10px">
+          <div class="field"><div class="field-label">素材 ${cb('material')}</div><input type="text" name="material" placeholder="コットン100%"></div>
+          <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><input type="text" name="staff" placeholder="身長166cm 普通体型"></div>
+          ${SHOP === 'fuzz' ? `<div class="field"><div class="field-label">ヴィンテージ注意書き</div><div class="neko-wrap"><input type="checkbox" name="vintage_note" id="vn-${id}" checked><label class="neko-lbl" for="vn-${id}">入れる</label></div></div>` : '<div></div>'}
+        </div>
+        <div class="field" style="margin-top:10px"><div class="field-label">商品説明の一言<span class="field-hint">　空のままなら「年代・ブランド・種別になります。」を自動で入れる</span></div><textarea name="intro" rows="2" placeholder="例）90年代 エディーバウアーのハーフジップフリースになります。…"></textarea></div>
+        ${rowPants}
+      </div>
+      <div class="card-damage">
+        <div class="marker-mode">
+          <button class="mode-btn shimi-active" data-mode="shimi" onclick="setMode(this)">○ シミ</button>
+          <button class="mode-btn" data-mode="damage" onclick="setMode(this)">× ダメージ</button>
+        </div>
+        <div class="garment-illust">
+          <div class="g-view">
+            <span class="g-view-lbl">前</span>
+            <div class="garment-canvas" data-side="front" onclick="placeMarker(event,this)">${cfg.front}</div>
+          </div>
+          <div class="g-view">
+            <span class="g-view-lbl">後</span>
+            <div class="garment-canvas" data-side="back" onclick="placeMarker(event,this)">${cfg.back}</div>
+          </div>
+        </div>
+        <div class="damage-hint">クリック: マーカー追加 ／ マーカー再クリック: 削除</div>
+        <input type="hidden" name="damage_markers" value="[]">
+        <div class="zone-list"></div>
+        <div class="damage-lbl">メモ ${cb('damage')}</div>
+        <div class="damage-memo"><textarea name="damage" placeholder="補足メモ（任意）"></textarea></div>
+      </div>
+    </div>
+    <div class="card-photos">
+      <input type="hidden" name="uid" value="${newUid()}">
+      <input type="hidden" name="photo_n" value="0">
+      <div class="ph-head"><b>写真</b><small>BASEに載せる順に並べる（1枚目がメイン）。1500×1800・白背景・500KB以内に自動で変換</small>
+        <button class="ph-add" type="button" onclick="this.nextElementSibling.click()">写真を選ぶ</button><input type="file" accept="image/*" multiple hidden onchange="phAdd(this)">
+        <span class="ph-stat"></span></div>
+      <div class="ph-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="phDrop(event,this)">
+        <div class="ph-list"></div>
+      </div>
+    </div>
+    <div class="card-titles">
+      <div class="tt-cond">
+        <div class="tt-head">商品説明用の状態<small>マークと症状・程度、メモ、ランクから自動で作る。文章を直接編集した場合はその内容を優先（「自動」で作り直し）</small></div>
+        <div class="cond-row">
+          <textarea name="condition_text" rows="3" oninput="markCondEdited(this)" placeholder="イラストにシミ・ダメージのマークを付けて症状を選ぶと、ここに文章ができる"></textarea>
+          <div class="cond-btns"><button class="tt-copy" type="button" onclick="copyCond(this)">コピー</button><button class="tt-copy" type="button" onclick="resetCond(this)">自動</button></div>
+        </div>
+        <input type="hidden" name="condition_edited" value="0">
+      </div>
+      <div class="tt-cond">
+        <div class="tt-head">商品名<small>入力から自動で作る。直接直した場合はその内容を優先（「自動」で作り直し）</small></div>
+        <div class="cond-row">
+          <textarea name="base_title" rows="2" oninput="markEdited(this,'title_edited');countTitle(this)" placeholder="ブランドやアイテム種別①を入力すると、ここに商品名ができる"></textarea>
+          <div class="cond-btns"><button class="tt-copy" type="button" onclick="copyField(this,'base_title')">コピー</button><button class="tt-copy" type="button" onclick="resetAuto(this,'title_edited')">自動</button></div>
+        </div>
+        <div class="tt-count title-count"></div>
+        <input type="hidden" name="title_edited" value="0">
+      </div>
+      <div class="tt-cond">
+        <div class="tt-head">商品説明<small>BASEの「商品説明」にそのまま入る文章。採寸・状態の文章を含めて自動で作る</small></div>
+        <div class="cond-row">
+          <textarea class="tall" name="base_desc" rows="16" oninput="markEdited(this,'desc_edited')" placeholder="入力すると、ここに商品説明ができる"></textarea>
+          <div class="cond-btns"><button class="tt-copy" type="button" onclick="copyField(this,'base_desc')">コピー</button><button class="tt-copy" type="button" onclick="resetAuto(this,'desc_edited')">自動</button></div>
+        </div>
+        <input type="hidden" name="desc_edited" value="0">
+      </div>
+      <div class="tt-dyn"></div>
+    </div>
+  </div>`;
+}
+
+function getStartNum() {
+  const raw = document.getElementById('meta-start-num').value.trim();
+  // "tc-0231" や "231" や "0231" を数値に変換
+  const m = raw.match(/(\d+)\s*$/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+function applyStartNum() {
+  const start = getStartNum();
+  if (start === null) return;
+  const prefix = document.getElementById('meta-prefix').value.trim() || currentType;
+  document.querySelectorAll('.item-card').forEach((card, i) => {
+    const inp = card.querySelector('[name="hinsban"]');
+    if (inp) inp.value = `${prefix}-${String(start + i).padStart(4, '0')}`;
+  });
+  saveData();
+}
+
+function addItem() {
+  counter++;
+  document.getElementById('items-container').insertAdjacentHTML('beforeend', buildCard(counter));
+  updateCount();
+  attachSave();
+  const newCard = document.querySelector(`.item-card[data-id="${counter}"]`);
+  // 開始番号が設定されていれば連番を入力
+  const start = getStartNum();
+  if (start !== null) {
+    const allCards = [...document.querySelectorAll('.item-card')];
+    const idx = allCards.indexOf(newCard);
+    const prefix = document.getElementById('meta-prefix').value.trim() || currentType;
+    const inp = newCard.querySelector('[name="hinsban"]');
+    if (inp) inp.value = `${prefix}-${String(start + idx).padStart(4, '0')}`;
+  }
+  showCard(counter, true);
+}
+
+function removeCard(id) {
+  const cards = allCards(), i = cards.findIndex(c => c.dataset.id === String(id));
+  currentId = (cards[i + 1] || cards[i - 1])?.dataset.id ?? null;
+  const rc = document.querySelector(`.item-card[data-id="${id}"]`);
+  if (rc) phDelete(fieldVal(rc, 'uid'));
+  rc?.remove();
+  updateCount(); saveData();
+}
+
+function renderAll(n) {
+  counter = 0; currentId = null;
+  document.getElementById('items-container').innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    counter++;
+    document.getElementById('items-container').insertAdjacentHTML('beforeend', buildCard(counter));
+  }
+  updateCount(); attachSave();
+  // 開始番号が設定済みなら連番を適用
+  const start = getStartNum();
+  if (start !== null) {
+    const prefix = document.getElementById('meta-prefix').value.trim() || currentType;
+    document.querySelectorAll('.item-card').forEach((card, i) => {
+      const inp = card.querySelector('[name="hinsban"]');
+      if (inp) inp.value = `${prefix}-${String(start + i).padStart(4, '0')}`;
+    });
+  }
+}
+
+// ===== PC入力画面 =====
+function guideSVG(isPC) {
+  const g = (m, d, x, y, label, cls = '', anchor = 'middle') =>
+    `<g data-m="${m}" class="${cls}"><path class="ln" d="${d}"/><text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text></g>`;
+  const body = isPC
+    ? `<path class="body" d="M70,14 L166,14 L182,182 L136,182 L118,78 L100,182 L54,182 Z"/>`
+      + g('waist', 'M70,22 L166,22', 142, 34, 'ウエスト') + g('rise', 'M118,16 L118,76', 114, 52, '股上', '', 'end')
+      + g('inseam', 'M123,84 L140,179', 141, 128, '股下', '', 'start') + g('thigh', 'M64,82 L117,82', 88, 96, 'ワタリ')
+      + g('hem', 'M55,176 L99,176', 77, 170, '裾幅') + g('total_length', 'M58,15 L40,181', 44, 100, '総丈', '', 'end')
+    : `<path class="body" d="M92,16 Q118,28 144,16 L172,26 L214,120 L190,130 L166,74 L166,180 L70,180 L70,74 L46,130 L22,120 L64,26 Z"/>`
+      + g('shoulder', 'M67,30 L169,30', 144, 43, '肩幅', 'nrg') + g('body_width', 'M71,84 L165,84', 94, 97, '身幅')
+      + g('length', 'M118,24 L118,179', 122, 140, '着丈', '', 'start') + g('sleeve', 'M175,28 L212,113', 196, 62, '袖丈', 'nrg', 'start')
+      + g('yuki', 'M118,19 L62,29 L26,113', 40, 62, '裄丈', 'rg', 'end');
+  return `<svg class="guide" viewBox="0 0 236 190" aria-label="測る位置（${isPC ? '前' : '後ろ'}）">${body}</svg>`;
+}
+
+let currentId = null;
+const allCards = () => [...document.querySelectorAll('.item-card')];
+function cardState(card) { return !hasContent(card) ? '' : missingList([card]).length ? 'part' : 'done'; }
+
+function showCard(id, focus) {
+  currentId = String(id);
+  renderSide();
+  if (focus) {
+    window.scrollTo(0, 0);
+    document.querySelector('.item-card.current [name="size"]')?.focus({ preventScroll: true });
+  }
+}
+
+function renderSide() {
+  const cards = allCards();
+  updatePrevButtons(cards);
+  const states = cards.map(cardState);
+  let cur = cards.find(c => c.dataset.id === currentId);
+  if (!cur && cards.length) {
+    cur = cards[Math.max(0, states.findIndex(x => x !== 'done'))];
+    currentId = cur.dataset.id;
+  }
+  cards.forEach(c => {
+    c.classList.toggle('current', c === cur);
+    c.querySelector('.guide')?.classList.toggle('is-raglan', !!c.querySelector('[name="raglan"]')?.checked);
+  });
+  document.getElementById('side-sum').innerHTML = `<b>${states.filter(x => x === 'done').length}</b> / ${cards.length} 件 入力済み`;
+  document.getElementById('side-grid').innerHTML = cards.map((c, i) => {
+    const code = fieldVal(c, 'hinsban'), num = (code.match(/(\d+)n?$/i) || [])[1] || i + 1;
+    return `<button type="button" class="no ${states[i]}${c === cur ? ' cur' : ''}" title="${escHtml(code + ' ' + fieldVal(c, 'item_type'))}" onclick="showCard(${c.dataset.id}, true)">${escHtml(String(num))}</button>`;
+  }).join('');
+}
+
+let sideQueued = false;
+function queueSide() {
+  if (sideQueued) return;
+  sideQueued = true;
+  setTimeout(() => { sideQueued = false; renderSide(); }, 0);
+}
+
+function step(d) {
+  const i = allCards().findIndex(c => c.dataset.id === currentId) + d;
+  if (i < 0) return;
+  if (i >= allCards().length) addItem();   // 最後の次は新しい商品を追加
+  showCard(allCards()[i].dataset.id, true);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;  // 日本語変換の確定は除く
+  if (e.metaKey || e.ctrlKey) { e.preventDefault(); step(e.shiftKey ? -1 : 1); return; }
+  const t = e.target, card = t.closest?.('.item-card');
+  if (!card || t.tagName !== 'INPUT') return;
+  e.preventDefault();
+  const list = [...card.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="file"]):not(:disabled), select:not(.brand-pick), textarea[name="damage"]')];
+  list[list.indexOf(t) + 1]?.focus();
+});
+document.addEventListener('focusin', e => {
+  const card = e.target.closest?.('.item-card');
+  if (!card) return;
+  card.querySelectorAll('.guide g').forEach(g => g.classList.toggle('on', g.dataset.m === e.target.name));
+});
+
+function updateCount() {
+  document.getElementById('count-lbl').textContent =
+    document.querySelectorAll('.item-card').length + ' 件';
+  updateAllTitles();
+  queueSide();
+  document.querySelectorAll('.item-card').forEach(c => { if (!c.dataset.ph) { c.dataset.ph = '1'; phRender(c); } });
+}
+
+function selRank(btn, rank, id) {
+  const card = btn.closest('.item-card');
+  card.querySelectorAll('.rank-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  card.querySelector('[name="rank"]').value = rank;
+  saveData();
+}
+
+// ===== マーカー操作 =====
+// ===== ゾーン名判定 =====
+function getZone(xPct, yPct, side, type) {
+  const x = parseFloat(xPct);
+  const y = parseFloat(yPct);
+  const s = side === 'front' ? '前' : '後';
+  // 左右は着る人から見た左右。前イラストは画面の左側が「右」、後イラストは画面の左側が「左」
+  const onLeft  = side === 'front' ? '右' : '左';
+  const onRight = side === 'front' ? '左' : '右';
+
+  if (type === 'pc') {
+    // パンツ
+    if (y < 16) return `${s}_ウエスト`;
+    const leg = (x < 50 ? onLeft : onRight) + '脚';
+    if (y < 42) return `${s}_${leg}股上`;
+    if (y < 65) return `${s}_${leg}上部`;
+    if (y < 83) return `${s}_${leg}中部`;
+    return `${s}_${leg}裾`;
+  }
+
+  // トップス (tc/sc/jc)
+  if (y < 20 && x > 28 && x < 72) return `${s}_首・衿`;
+  // 脇下: 身頃の左右の端で、袖付けの脇の位置（イラストの種類ごとに違う）の少し上〜下
+  const ARMPIT = { tc: { y: 35, x0: 26, x1: 38 }, sc: { y: 48, x0: 20, x1: 34 }, jc: { y: 50, x0: 20, x1: 34 } }[type] || { y: 48, x0: 20, x1: 34 };
+  if (y >= ARMPIT.y - 8 && y < ARMPIT.y + 16) {
+    if (x >= ARMPIT.x0 && x < ARMPIT.x1)             return `${s}_脇下${onLeft}`;
+    if (x > 100 - ARMPIT.x1 && x <= 100 - ARMPIT.x0) return `${s}_脇下${onRight}`;
+  }
+  if (y < 50 && x < 28) return `${s}_${onLeft}袖`;
+  if (y < 50 && x > 72) return `${s}_${onRight}袖`;
+  const lr = x < 50 ? onLeft : onRight;
+  if (side === 'front') {
+    if (y < 48) return `${s}_胸部${lr}`;
+    if (y < 73) return `${s}_腹部${lr}`;
+    return `${s}_裾${lr}`;
+  } else {
+    if (y < 48) return `${s}_背中上${lr}`;
+    if (y < 73) return `${s}_背中下${lr}`;
+    return `${s}_裾${lr}`;
+  }
+}
+
+function setMode(btn) {
+  const card = btn.closest('.item-card');
+  card.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.remove('shimi-active','damage-active');
+  });
+  btn.classList.add(btn.dataset.mode + '-active');
+}
+
+function placeMarker(e, canvas) {
+  // マーカー自体をクリックした場合は削除
+  if (e.target.classList.contains('g-marker')) {
+    e.target.remove();
+    syncMarkers(canvas.closest('.item-card'));
+    return;
+  }
+  const card = canvas.closest('.item-card');
+  const activeBtn = card.querySelector('.mode-btn.shimi-active, .mode-btn.damage-active');
+  const mode = activeBtn ? activeBtn.dataset.mode : 'shimi';
+
+  const rect = canvas.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width  * 100).toFixed(1);
+  const y = ((e.clientY - rect.top)  / rect.height * 100).toFixed(1);
+  const zone = getZone(x, y, canvas.dataset.side, currentType);
+
+  const m = document.createElement('div');
+  m.className = `g-marker ${mode}`;
+  m.textContent = mode === 'shimi' ? '○' : '×';
+  m.style.left = x + '%';
+  m.style.top  = y + '%';
+  m.dataset.zone = zone;
+  m.title = zone;
+  m.dataset.sy = mode === 'shimi' ? '汚れ' : 'スレ';
+  m.dataset.lv = '僅か';
+  canvas.appendChild(m);
+  syncMarkers(card);
+}
+
+const SY_SHIMI = ['汚れ','シミ','黄ばみ','変色','色褪せ','ペンキ汚れ'];
+const SY_DMG   = ['スレ','ほつれ','毛玉','穴','破れ','ボタンの欠損','プリント割れ','ジッパー不良','その他の傷'];
+const LV_LIST  = ['ごく僅か','僅か','小さな','目立つ','指定なし'];
+function mkDefaults(type) { return type === 'shimi' ? { sy: '汚れ', lv: '僅か' } : { sy: 'スレ', lv: '僅か' }; }
+
+function markerList(card) {
+  const list = [];
+  card.querySelectorAll('.garment-canvas').forEach(canvas => {
+    const side = canvas.dataset.side;
+    canvas.querySelectorAll('.g-marker').forEach(m => {
+      const type = m.classList.contains('shimi') ? 'shimi' : 'damage';
+      const d = mkDefaults(type);
+      list.push({ side, type, x: m.style.left, y: m.style.top, sym: m.textContent,
+                  zone: m.dataset.zone || '', sy: m.dataset.sy || d.sy, lv: m.dataset.lv || d.lv });
+    });
+  });
+  return list;
+}
+
+function renderZoneList(card, list) {
+  const zl = card.querySelector('.zone-list');
+  if (!zl) return;
+  zl.innerHTML = list.map((mk, i) => {
+    const opts = (mk.type === 'shimi' ? SY_SHIMI : SY_DMG).map(o => `<option${o === mk.sy ? ' selected' : ''}>${o}</option>`).join('');
+    const lvs  = LV_LIST.map(o => `<option${o === mk.lv ? ' selected' : ''}>${o}</option>`).join('');
+    return `<div class="mk-row ${mk.type === 'shimi' ? 'z-shimi' : 'z-damage'}"><span class="mk-z">${mk.sym}${mk.zone}</span>` +
+           `<select onchange="setMarkerAttr(this,${i},'sy')">${opts}</select><select onchange="setMarkerAttr(this,${i},'lv')">${lvs}</select></div>`;
+  }).join('');
+}
+
+function setMarkerAttr(sel, idx, key) {
+  const card = sel.closest('.item-card');
+  const ms = [...card.querySelectorAll('.g-marker')];
+  if (ms[idx]) ms[idx].dataset[key] = sel.value;
+  syncMarkers(card);
+}
+
+function syncMarkers(card) {
+  const list = markerList(card);
+  card.querySelector('[name="damage_markers"]').value = JSON.stringify(list);
+  renderZoneList(card, list);
+  saveData();
+}
+
+function restoreMarkers(card, markersJson) {
+  try {
+    const list = JSON.parse(markersJson || '[]');
+    list.forEach(mk => {
+      const canvas = card.querySelector(`.garment-canvas[data-side="${mk.side}"]`);
+      if (!canvas) return;
+      const type = mk.type === 'shimi' ? 'shimi' : 'damage';
+      const m = document.createElement('div');
+      m.className = `g-marker ${type}`;
+      m.textContent = mk.sym || (type === 'shimi' ? '○' : '×');
+      m.style.left = mk.x;
+      m.style.top  = mk.y;
+      // 場所の名前は保存値ではなく、位置から判定し直す
+      const zone = getZone(parseFloat(mk.x), parseFloat(mk.y), mk.side, card.dataset.type);
+      m.dataset.zone = zone; m.title = zone;
+      const d = mkDefaults(type);
+      m.dataset.sy = mk.sy || d.sy;
+      m.dataset.lv = mk.lv || d.lv;
+      canvas.appendChild(m);
+    });
+    const restored = markerList(card);
+    // 復元したマーカーを非表示欄(damage_markers)にも反映する（反映しないと、CSV出力に載らず、次の保存で空に上書きされる）
+    card.querySelector('[name="damage_markers"]').value = JSON.stringify(restored);
+    renderZoneList(card, restored);
+  } catch(e) {}
+}
+
+// ===== v3c: 商品種別（自動判定＋手動上書き）・テイスト・候補 =====
+const TYPE_MASTER = [{"id": "S01", "label": "半袖Tシャツ", "group": "Tシャツ・カットソー", "kind": "S"}, {"id": "S02", "label": "長袖Tシャツ（ロンT）", "group": "Tシャツ・カットソー", "kind": "S"}, {"id": "S03", "label": "タンクトップ・ノースリーブ", "group": "Tシャツ・カットソー", "kind": "S"}, {"id": "S10", "label": "長袖シャツ", "group": "シャツ", "kind": "S"}, {"id": "S11", "label": "半袖シャツ", "group": "シャツ", "kind": "S"}, {"id": "S12", "label": "アロハシャツ", "group": "シャツ", "kind": "S"}, {"id": "S13", "label": "ポロシャツ", "group": "シャツ", "kind": "S"}, {"id": "S20", "label": "スウェット・トレーナー", "group": "スウェット・ニット", "kind": "S"}, {"id": "S21", "label": "パーカー", "group": "スウェット・ニット", "kind": "S"}, {"id": "S22", "label": "セーター・ニット", "group": "スウェット・ニット", "kind": "S"}, {"id": "S30", "label": "スタジャン", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S31", "label": "デニムジャケット（Gジャン）", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S32", "label": "ナイロンジャケット・コーチジャケット", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S33", "label": "ダック・ワークジャケット", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S34", "label": "ウールジャケット", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S35", "label": "ミリタリー・フライトジャケット", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S36", "label": "フリースジャケット", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S37", "label": "その他ジャケット・アウター", "group": "ジャケット・アウター", "kind": "S"}, {"id": "S40", "label": "ベスト", "group": "ベスト", "kind": "S"}, {"id": "P01", "label": "デニム（ジーンズ）", "group": "ボトムス", "kind": "P"}, {"id": "P02", "label": "チノ・スラックス", "group": "ボトムス", "kind": "P"}, {"id": "P03", "label": "ハーフパンツ・ショーツ", "group": "ボトムス", "kind": "P"}, {"id": "P04", "label": "カーゴ・ワーク・ペインター", "group": "ボトムス", "kind": "P"}, {"id": "P05", "label": "イージー・スウェットパンツ", "group": "ボトムス", "kind": "P"}];
+const TYPE_RULES  = [{"kind": "S", "type": "S30", "pattern": "スタジャン|スタジアム(ジャンパー|ジャケット)|バーシティ", "note": ""}, {"kind": "S", "type": "S31", "pattern": "デニムジャケット|gジャン|トラッカージャケット|デニムブルゾン", "note": ""}, {"kind": "S", "type": "S35", "pattern": "フライトジャケット|ミリタリージャケット|ma-?1|m-?(65|51|43)", "note": ""}, {"kind": "S", "type": "S35", "pattern": "ミリタリー|m-?47", "tabs": ["jc"], "note": "ジャケット品番のとき、ミリタリーシャツ等もミリタリージャケット扱い"}, {"kind": "S", "type": "S33", "pattern": "ダックジャケット|カバーオール", "note": ""}, {"kind": "S", "type": "S32", "pattern": "ナイロン|コーチジャケット|ウインドブレーカー|マウンテンパーカ|アノラック", "note": ""}, {"kind": "S", "type": "S34", "pattern": "ウール.{0,3}(スポーツ)?ジャケット|スポーツジャケット|スポジャケ|メルトン|ウールブルゾン|テーラードジャケット|ブレザー", "note": ""}, {"kind": "S", "type": "S36", "pattern": "フリース(?!ベスト)", "note": ""}, {"kind": "S", "type": "S40", "pattern": "ベスト|ジレ", "note": ""}, {"kind": "S", "type": "S37", "pattern": "ジャケット|ブルゾン|ジャンパー|アウター|コート|スカジャン|ワーデン", "note": ""}, {"kind": "S", "type": "S21", "pattern": "パーカー|パーカ|フーディ", "note": ""}, {"kind": "S", "type": "S20", "pattern": "スウェット|トレーナー", "note": ""}, {"kind": "S", "type": "S22", "pattern": "セーター|ニット(?!ポロ)|カーディガン", "note": ""}, {"kind": "S", "type": "S13", "pattern": "ポロシャツ|ラガーシャツ|ニットポロ|ポロ(?!チノ)", "note": ""}, {"kind": "S", "type": "S12", "pattern": "アロハ|ハワイアン", "note": ""}, {"kind": "S", "type": "S11", "pattern": "半袖(?!.*tシャツ).*シャツ|ベースボールシャツ|ゲームシャツ|ボウリングシャツ|開襟シャツ", "note": ""}, {"kind": "S", "type": "S03", "pattern": "タンクトップ|ノースリーブ", "note": ""}, {"kind": "S", "type": "S02", "pattern": "(長袖|ロング(スリーブ)?|ロンt).*(tシャツ|カットソー)|ロンt|ロングスリーブ", "note": ""}, {"kind": "S", "type": "S01", "pattern": "tシャツ|カットソー", "note": ""}, {"kind": "S", "type": "S10", "pattern": "シャツ", "note": ""}, {"kind": "P", "type": "P01", "pattern": "デニム|ジーンズ|gパン|ジーパン", "note": ""}, {"kind": "P", "type": "P03", "pattern": "ハーフパンツ|ショーツ|ショートパンツ|バミューダ", "note": ""}, {"kind": "P", "type": "P05", "pattern": "イージー|スウェットパンツ|ジョガー|トラックパンツ|スイム|ナイロンパンツ|オーバーパンツ|アウトドアパンツ", "note": ""}, {"kind": "P", "type": "P04", "pattern": "カーゴ|ペインター|カーペンター|ワークパンツ", "note": ""}, {"kind": "P", "type": "P02", "pattern": "チノ|スラックス|トラウザー|パンツ", "note": ""}, {"kind": "S", "type": "S37", "pattern": ".*", "tabs": ["jc"], "note": "ジャケット品番で他に当たらなければ「その他ジャケット」"}, {"kind": "S", "type": "S01", "pattern": ".*", "tabs": ["tc"], "note": "Tシャツ品番で他に当たらなければ半袖Tシャツ"}];
+const TYPE_SUBS   = [{"type": "S01", "pattern": "ミュージック|バンド|ツアー|ロックt", "note": "半袖Tシャツ/ミュージックプリント"}, {"type": "S01", "pattern": "キャラクター|アニメ|イラスト|ディズニー|マーベル|スター・?ウォーズ", "note": "半袖Tシャツ/キャラクタープリント"}, {"type": "S01", "pattern": "無地", "note": "半袖Tシャツ/無地"}, {"type": "S13", "pattern": "長袖", "note": "ポロシャツ.ラガーシャツ/長袖"}, {"type": "S40", "pattern": "ニットベスト", "note": "ベスト/ニットベスト"}, {"type": "S01", "pattern": "ロゴ|文字", "note": "半袖Tシャツ：ヤフオク「文字、ロゴ」"}];
+const TASTE_LIST  = ["アメカジ", "トラッド", "ストリート", "キャラクター", "ミリタリー", "アウトドア", "スポーツ", "サーフ", "ミュージック", "アニメ", "カジュアル", "フォーマル", "アート"];
+
+// 商品種別の選択肢: グループごとに並べる（トップス→ボトムス）。先頭は「自動で判定する」
+function typeOptions(isPC) {
+  const list = TYPE_MASTER.filter(t => t.kind === (isPC ? 'P' : 'S'));
+  const groups = [...new Set(list.map(t => t.group))];
+  return '<option value="">自動で判定する</option>' +
+    groups.map(g => `<optgroup label="${g}">` + list.filter(t => t.group === g).map(t => `<option value="${t.id}">${t.label}</option>`).join('') + '</optgroup>').join('');
+}
+function typeNorm(s) { return (s || '').normalize('NFKC').toLowerCase(); }
+// アイテム種別①②・検索ワードの文字と、タブ（品番の頭文字）から種別を判定する。判定ルールは「判定ルール.json」と共通
+function predictType(card) {
+  const g = n => { const e = card.querySelector(`[name="${n}"]`); return e ? e.value : ''; };
+  const text = typeNorm([g('item_type'), g('item_type2'), g('keywords1'), g('keywords2')].join(' '));
+  const tab = card.dataset.type, kind = tab === 'pc' ? 'P' : 'S';
+  for (const r of TYPE_RULES) {
+    if (r.kind !== kind) continue;
+    if (r.tabs && !r.tabs.includes(tab)) continue;
+    if (new RegExp(r.pattern).test(text)) return r.type;
+  }
+  return '';
+}
+function effectiveType(card) {
+  const e = card.querySelector('[name="type_key"]');
+  return { id: (e && e.value) || predictType(card), manual: !!(e && e.value) };
+}
+function typeNote(card) {
+  const e = card.querySelector('[name="type_key"]');
+  if (!e) return '';
+  const auto = predictType(card), manual = e.value;
+  // 選択肢の先頭を「自動で判定する（判定：◯◯）」に更新
+  const lbl = id => (TYPE_MASTER.find(t => t.id === id) || {}).label || '';
+  if (e.options[0]) e.options[0].textContent = auto ? `自動で判定する（判定：${lbl(auto)}）` : '自動で判定する（まだ判定できません）';
+  const id = manual || auto;
+  if (!id) return '<div class="tt-warn">商品種別を判定できません。アイテム種別①を入力するか、商品種別を選んでください。</div>';
+  const sub = TYPE_SUBS.find(x => x.type === id && new RegExp(x.pattern).test(typeNorm([...['item_type','item_type2','keywords1','keywords2','pattern'].map(n => (card.querySelector(`[name="${n}"]`) || {}).value)].join(' '))));
+  return `<div class="tt-type">商品種別：<b>${lbl(id)}</b>（${manual ? '手動で選択' : '自動判定'}）${manual && auto && manual !== auto ? `　※自動判定は「${lbl(auto)}」` : ''}${sub ? `　細分類：${sub.note}` : ''}　→ 商品名の末尾の記号（【26AWJK】など）に使います</div>`;
+}
+
+// ===== v3b: 状態文の自動生成 =====
+const LV_TEXT = { 'ごく僅か': 'ごく僅かな', '僅か': '僅かな', '小さな': '小さな', '目立つ': '目立つ', '指定なし': '' };
+function zonePhrase(zone) {
+  const m = zone.match(/^(前|後)_(.+)$/);
+  if (!m) return zone;
+  const side = m[1] === '前' ? '前面' : '背面', z = m[2];
+  let r;
+  if ((r = z.match(/^(左|右)袖$/))) return `${side}の${r[1]}袖`;
+  if (z === '首・衿') return `${side}の襟まわり`;
+  if (z === 'ウエスト') return `ウエスト${side}`;
+  if ((r = z.match(/^(胸部|腹部|背中上|背中下|裾|脇下)(左|右)$/))) {
+    const part = { '胸部': '胸元', '腹部': 'お腹まわり', '背中上': '背中上部', '背中下': '背中下部', '裾': '裾', '脇下': '脇下' }[r[1]];
+    return `${side}の${r[2]}側の${part}`;
+  }
+  if ((r = z.match(/^(左脚|右脚)(股上|上部|中部|裾)$/))) {
+    const part = { '股上': '股上', '上部': '太もも', '中部': 'ひざまわり', '裾': '裾' }[r[2]];
+    return `${side}の${r[1]}の${part}`;
+  }
+  return side + z;
+}
+
+// 文型はコンコルドの過去の状態コメントに合わせる（症状の文 → メモ → ランク別の結び）
+function autoCondition(card) {
+  const list = markerList(card);
+  const rank = (card.querySelector('[name="rank"]') || {}).value || '';
+  const groups = new Map();
+  list.forEach(mk => {
+    const key = mk.lv + '|' + mk.sy;
+    if (!groups.has(key)) groups.set(key, { lv: mk.lv, sy: mk.sy, locs: [] });
+    const loc = zonePhrase(mk.zone), g = groups.get(key);
+    if (!g.locs.includes(loc)) g.locs.push(loc);
+  });
+  const sents = [];
+  groups.forEach(g => {
+    const where = g.locs.length > 3 ? '所々' : g.locs.join('、');
+    sents.push(`${where}に${LV_TEXT[g.lv] || ''}${g.sy}がございます。`);
+  });
+  const memo = ((card.querySelector('[name="damage"]') || {}).value || '').trim();
+  if (memo) sents.push(/[。！？!?]$/.test(memo) ? memo : memo + '。');
+  const closing = {
+    S: '新品・未使用品です。',
+    A: '使用感のほとんどない美品です。',
+    B: (list.length || memo) ? '着用に問題はございません。' : '目立った傷や汚れは無く問題なくご着用頂けます。',
+    C: '着用に問題はございません。',
+  }[rank];
+  if (closing) sents.push(closing);
+  return sents.join('');
+}
+
+function updateCondition(card) {
+  const ta = card.querySelector('[name="condition_text"]'), ed = card.querySelector('[name="condition_edited"]');
+  if (!ta || !ed || ed.value === '1') return;
+  const t = autoCondition(card);
+  if (ta.value !== t) ta.value = t;
+}
+function markCondEdited(ta) {
+  const ed = ta.closest('.item-card').querySelector('[name="condition_edited"]');
+  ed.value = ta.value.trim() ? '1' : '0';
+}
+function resetCond(btn) {
+  const c = btn.closest('.item-card');
+  c.querySelector('[name="condition_edited"]').value = '0';
+  updateCondition(c); saveData();
+}
+function copyCond(btn) { copyText(btn.closest('.item-card').querySelector('[name="condition_text"]').value, btn); }
+
+// ===== BASE版：店の設定・商品名・商品説明の自動生成 =====
+const SHOP = 'groovy', SHOP_NAME = 'GROOVY';
+const LS_KEY = 'bmemo_' + SHOP + '_';
+const SHOP_FOOT = SHOP === 'fuzz'
+  ? 'fuzz city ファズシティ アメリカ古着 ビンテージ ヴィンテージ vintage レトロ retro'
+  : 'GROOVY グルーヴィー グルービー アメリカ古着 ビンテージ ヴィンテージ vintage レトロ retro';
+const TITLE_MAX = 255;   // BASEの商品名は255文字まで
+
+// 品番の頭：fuzz city はパンツだけ fcp、それ以外は fc。GROOVY は gr
+function shopPrefix(tab) { return SHOP === 'fuzz' ? (tab === 'pc' ? 'fcp' : 'fc') : 'gr'; }
+function newUid() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function chLen(s) { return [...s].length; }
+function numOrNull(v) { const n = parseFloat(v); return isNaN(n) ? null : n; }
+function escHtml(s) { return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// シーズン：8〜12月と1月＝AW、2〜7月＝SS（1月は前年のAW）。入力欄で直せる
+function seasonNow() {
+  const d = new Date(), m = d.getMonth() + 1, y = d.getFullYear();
+  if (m >= 8) return String(y).slice(2) + 'AW';
+  if (m === 1) return String(y - 1).slice(2) + 'AW';
+  return String(y).slice(2) + 'SS';
+}
+function initSeason() {
+  let v = '';
+  try { v = localStorage.getItem('bmemo_season_' + SHOP) || ''; } catch (e) {}
+  document.getElementById('meta-season').value = v || seasonNow();
+}
+function saveSeason() {
+  try { localStorage.setItem('bmemo_season_' + SHOP, document.getElementById('meta-season').value.trim()); } catch (e) {}
+  updateAllTitles();
+}
+
+// 商品名の末尾につくカテゴリ記号（例：【26AWJKT】）。商品種別から決める
+function catCode(typeId) {
+  const j = SHOP === 'fuzz' ? 'JK' : 'JKT';
+  const map = { S01:'T', S02:'T', S03:'T', S10:'NS', S11:'HS', S12:'HS', S13:'HS', S20:'SW', S21:'SW', S22:'KT',
+    S30:j, S31:j, S32:j, S33:j, S34:j, S35:j, S36:'SW', S37:j, S40:j,
+    P01:'P', P02:'P', P03:(SHOP === 'groovy' ? 'SP' : 'P'), P04:'P', P05:'P' };
+  return map[typeId] || '';
+}
+
+// ブランド欄「カタカナ＋英語」を分ける
+function brandParts(b) {
+  const t = (b || '').trim().split(/\s+/).filter(Boolean), nonAscii = x => /[^\x00-\x7F]/.test(x);
+  return { jp: t.filter(nonAscii).join(' '), en: t.filter(x => !nonAscii(x)).join(' ') };
+}
+function sizeStr(card) {
+  const size = fieldVal(card, 'size');
+  if (!size || size === 'なし') return '';
+  return card.dataset.type === 'pc' ? (/^\d/.test(size) ? 'W' + size : size) : size;
+}
+function originJa(o) {
+  const t = (o || '').trim().replace(/製$/, '');
+  return { 'USA': 'アメリカ', 'U.S.A.': 'アメリカ', 'UK': 'イギリス', 'U.K.': 'イギリス' }[t.toUpperCase()] || t;
+}
+
+// 商品名：[年代] [生産国] [英語ブランド] [種別①] [種別②] [柄] [カラー] メンズ[サイズ] [カナブランド] [検索ワード] 古着 ヴィンテージ [品番]【シーズン+カテゴリ】
+function buildTitle(card) {
+  const g = n => fieldVal(card, n);
+  if (!g('brand') && !g('item_type')) return '';
+  const bp = brandParts(g('brand')), sz = sizeStr(card), era = g('era');
+  const color = g('color').replace(/系$/, '');
+  let t = [era, g('origin'), bp.en, g('item_type'), g('item_type2'), g('pattern'), color, sz ? 'メンズ' + sz : '',
+           bp.jp, g('keywords1'), g('keywords2'), '古着', era ? 'ヴィンテージ' : '', g('hinsban')].filter(Boolean).join(' ');
+  const season = (document.getElementById('meta-season').value || '').trim(), cc = catCode(effectiveType(card).id);
+  if (season && cc) t += ` 【${season}${cc}】`;
+  return t;
+}
+
+const DESC_NOTES = [
+  '*何か気になることがございましたらご対応致しますのでお気軽にお問い合わせよりお申し付けください。（例：着画像が欲しい(男性で/女性で/何cmくらいの身長の人でなどなど））',
+  '*当店の商品はアメリカ/ヨーロッパから仕入れたUSEDアイテムが中心となります。',
+  '*なるべく実物に近いお色で撮影しておりますが、お客様のお使いのモニターの違いにより画面上と実物では多少色具合が異なって見える場合もございますので予めご了承ください。',
+  '（基本的には着画像よりも平置き画像が近いお色が多いです。）',
+  '*クリーニングによる縮みやパンツ類は裾直しがされている場合がございますので，必ず実寸値をご確認ください。',
+  '*極力汚れ等はご覧いただけるようにしておりますがものによっては写真には映らない汚れ等がある場合もございますので何か気になる事がございましたら必ずご購入前にお問い合わせください。',
+].join('\n');
+const DESC_VINTAGE = '*ヴィンテージ商品のため、経年による使用感やリペア、ダメージ等がある場合がございます。\nまた。ご購入後のお取り扱い（着用・洗濯・保管等）によっては生地や縫製が劣化し、破損が生じる可能性もございますので、あらかじめご了承の上ご購入をお願いいたします。';
+
+function autoIntro(card) {
+  const g = n => fieldVal(card, n), bp = brandParts(g('brand'));
+  const w = [g('era'), g('origin'), bp.jp || bp.en, g('item_type')].filter(Boolean).join(' ');
+  return w ? w + 'になります。' : '';
+}
+
+// 商品説明：既存のBASE商品と同じ文型
+function buildDesc(card) {
+  const g = n => fieldVal(card, n);
+  if (!g('brand') && !g('item_type')) return '';
+  const sz = sizeStr(card);
+  const ml = measureLines(card).filter(([, v]) => v !== null).map(([l, v]) => `${l}：${v}`).join('\n');
+  const cond = g('condition_text'), state = g('rank') === 'S' ? cond : 'used品。' + cond;
+  const vint = SHOP === 'fuzz' && card.querySelector('[name="vintage_note"]')?.checked ? DESC_VINTAGE + '\n' : '';
+  return `(商品説明) ${g('intro') || autoIntro(card)}\n\n\n(サイズ)\n着用スタッフ：${g('staff')}\n表記サイズ：${sz ? 'メンズ' + sz : ''}\n` +
+    `実寸値（※必ず実寸値を参考にしてください。）\n${ml}\n*採寸は平置きにて計測しております。\n*手作業になりますので若干の誤差はご了承下さい。\n\n` +
+    `(カラー)：${g('color').replace(/系$/, '')}\n\n(素材)：${g('material')}\n\n(生産国)：${originJa(g('origin'))}\n\n(商品状態)：${state}\n\n` +
+    `${DESC_NOTES}\n${vint}*以上ご理解の上、ご購入いただけると幸いです。\n\n${SHOP_FOOT}`;
+}
+
+// 自動で作った文章を入れる（人が直した欄は上書きしない）
+function syncAuto(card, field, flag, text) {
+  const ta = card.querySelector(`[name="${field}"]`), ed = card.querySelector(`[name="${flag}"]`);
+  if (!ta || !ed || ed.value === '1') return;
+  if (ta.value !== text) ta.value = text;
+}
+function markEdited(ta, flag) {
+  const ed = ta.closest('.item-card').querySelector(`[name="${flag}"]`);
+  ed.value = ta.value.trim() ? '1' : '0';
+}
+function resetAuto(btn, flag) {
+  const c = btn.closest('.item-card');
+  c.querySelector(`[name="${flag}"]`).value = '0';
+  updateTitles(c); saveData();
+}
+function copyField(btn, field) { copyText(btn.closest('.item-card').querySelector(`[name="${field}"]`).value, btn); }
+function countTitle(ta) {
+  const cnt = ta.closest('.item-card').querySelector('.title-count'), n = chLen(ta.value);
+  cnt.innerHTML = `<b>${n}</b> / ${TITLE_MAX}文字`; cnt.classList.toggle('over', n > TITLE_MAX);
+}
+
+// ラグラン袖: 肩幅・袖丈を入力不可にし、裄丈を使う。通常: 裄丈を入力不可にする
+function syncRaglan(card) {
+  const cb = card.querySelector('[name="raglan"]');
+  if (!cb) return;
+  const on = cb.checked;
+  const st = (n, dis, phOn, phOff) => {
+    const e = card.querySelector(`[name="${n}"]`); if (!e) return;
+    e.disabled = dis; e.placeholder = dis ? phOn : phOff; if (dis) e.value = '';
+  };
+  st('shoulder', on, 'なし', '52');
+  st('sleeve',   on, 'なし', '62');
+  st('yuki',    !on, '―',   '88');
+}
+
+function measureLines(card) {
+  const g = n => { const e = card.querySelector(`[name="${n}"]`); return e ? e.value.trim() : ''; };
+  const val = v => v === '' ? null : v + 'cm';
+  if (card.dataset.type === 'pc') {
+    return [['ウエスト','waist'],['股上','rise'],['股下','inseam'],['ワタリ','thigh'],['裾幅','hem'],['総丈','total_length']]
+      .map(([l, n]) => [l, val(g(n))]);
+  }
+  const rag = card.querySelector('[name="raglan"]')?.checked;
+  return [
+    ['肩幅', rag ? 'ラグラン袖のため採寸なし' : val(g('shoulder'))],
+    ['身幅', val(g('body_width'))],
+    ['着丈', val(g('length'))],
+    rag ? ['裄丈', val(g('yuki'))] : ['袖丈', val(g('sleeve'))],
+  ];
+}
+function measureText(card) { return measureLines(card).filter(([, v]) => v !== null).map(([l, v]) => `${l}：${v}`).join('\n'); }
+
+function updateTitles(card) {
+  syncRaglan(card);
+  updateCondition(card);
+  syncAuto(card, 'base_title', 'title_edited', buildTitle(card));
+  syncAuto(card, 'base_desc', 'desc_edited', buildDesc(card));
+  const t = card.querySelector('[name="base_title"]');
+  if (t) countTitle(t);
+  const box = card.querySelector('.tt-dyn');
+  if (box) box.innerHTML = typeNote(card);
+}
+
+function updateAllTitles() { document.querySelectorAll('.item-card').forEach(updateTitles); }
+
+function copyText(text, btn) {
+  const done = () => { btn.classList.add('done'); btn.textContent = '済'; setTimeout(() => { btn.classList.remove('done'); btn.textContent = 'コピー'; }, 1200); };
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { showToast('コピーできませんでした'); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+function applyTitleToggle() {
+  const on = document.getElementById('meta-titles').checked;
+  document.body.classList.toggle('hide-titles', !on);
+  try { localStorage.setItem('bmemo_ui_titles', on ? '1' : '0'); } catch (e) {}
+}
+
+// ===== カラー =====
+const COLOR_LIST = ["ブラック系", "ホワイト系", "グレー系", "ネイビー系", "ブルー系", "ベージュ系", "カーキ系", "ブラウン系", "グリーン系", "レッド系", "ピンク系", "オレンジ系", "イエロー系", "パープル系", "マルチカラー", "インディゴ系", "カモフラージュ系", "バーガンディ系", "ライトブルー系", "オリーブグリーン系", "サックスブルー系", "ダークグレー系", "ヘザーグレー系", "クリーム系", "ライトグリーン系", "ピスタチオ系", "蛍光イエロー系", "ライトブラウン系", "グレーベージュ系", "オリーブ系", "ダークブラウン系"];
+function colorOptions() { return '<option value="">未選択</option>' + COLOR_LIST.map(c => `<option>${c}</option>`).join(''); }
+// 保存データや読み込んだCSVに一覧にない色があっても消えないように、選択肢に足してから値を入れる
+function setValue(el, v) {
+  if (el.name === 'color' && v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+  el.value = v;
+}
+
+// ===== ブランド一覧 =====
+const BRAND_LIST = {"top": ["ラルフローレン Ralph Lauren", "リーバイス Levi's", "ディッキーズ Dickies", "トミーヒルフィガー TOMMY HILFIGER", "ポロラルフローレン POLO RALPH LAUREN", "ラングラー Wrangler", "カーハート Carhartt", "ノーティカ NAUTICA", "ギルダン GILDAN", "チャップス CHAPS", "コロンビア Columbia", "ローレンラルフローレン LAUREN RALPH LAUREN", "エルエルビーン L.L.Bean", "チャンピオン Champion", "エディーバウアー Eddie Bauer", "ナイキ NIKE", "ハーレーダビッドソン Harley-Davidson", "フルーツオブザルーム FRUIT OF THE LOOM", "リー Lee", "ザノースフェイス THE NORTH FACE"], "all": ["アイゾッド IZOD", "アディダス adidas", "アロー ARROW", "アンダーアーマー UNDER ARMOUR", "アンビル anvil", "アヴィレックス AVIREX", "ウォールズ Walls", "ウルヴァリン WOLVERINE", "ウールリッチ Wool rich", "エアロポステール AEROPOSTALE", "エディーバウアー Eddie Bauer", "エルエルビーン L.L.Bean", "オニータ ONEITA", "オービス ORVIS", "オールドネイビー OLD NAVY", "カルバンクライン Calvin Klein", "カーハート Carhartt", "キイ KEY", "ギャップ Gap", "ギルダン GILDAN", "クイックシルバー QUIKSILVER", "グレイトフルデッド Grateful Dead", "コカコーラ Coca-Cola", "コロナ CORONA", "コロンビア Columbia", "コンフォートカラーズ COMFORT COLORS", "ザノースフェイス THE NORTH FACE", "ショーンジョン SEANJOHN", "シーシーエム CCM", "ジェイクルー J.Crew", "ジェフリービーン Geoffrey Beene", "ジャンスポーツ JAN SPORT", "ジャンセン Jantzen", "ジャージーズ JERZEES", "ジョンストンアンドマーフィー JOHNSTON&MURPHY", "ジョージ George.", "ジーエイチバスカンパニー G.H.BASS & COMPANY", "スターウォーズ STAR WARS", "スターター STARTER", "スティーブアンドバリーズ STEVE & BARRY'S", "ステットソン STETSON", "ソノマ sonoma", "タルテックス TULTEX", "チャップス CHAPS", "チャンピオン Champion", "ティンバーランド Timberland", "テンダーラビンケア TLC", "ディズニー Disney", "ディズニーストア Disney STORE", "ディッキーズ Dickies", "デルタ DELTA", "トゥルースペック TRU-SPEC", "トゥルーレリジョン TRUE RELIGION", "トミージーンズ Tommy Jeans", "トミーバハマ Tommy Bahama", "トミーヒルフィガー TOMMY HILFIGER", "トミーヒルフィガーゴルフ TOMMY HILFIGER GOLF", "ドッカーズ DOCKERS", "ナイキ NIKE", "ニルヴァーナ NIRVANA", "ノーティカ NAUTICA", "ハーレー Hurley", "ハーレーダビッドソン Harley-Davidson", "バンズ VANS", "パタゴニア patagonia", "ビタースウィート bittersweet", "ビッグスミス BIG SMITH", "ピエールカルダン pierre cardin", "ファイブイレブンタクティカル 5.11 Tactical", "フィラ FILA", "フェイデッドグローリー FadedGlory", "フォーティセブン 47", "フブ Fubu", "フルーツオブザルーム FRUIT OF THE LOOM", "フローシャイム FLORSHEIM", "ブルックスブラザーズ Brooks Brothers", "プレイボーイ PLAY BOY", "ヘインズ Hanes", "ベイサイド BAY SIDE", "ペリーエリス PERRY ELLIS", "ペンドルトン PENDLETON", "ポラロイド POLAROID", "ポロバイラルフローレン Polo By Ralph Lauren", "ポロラルフローレン POLO RALPH LAUREN", "マジェスティック Majestic", "マスターズ MASTERS", "ミッチェルアンドネス MITCHELL & NESS", "ミネトンカ Minnetonka", "モッシモ MOSSIMO", "モンタージュ MONTAGE", "ラウンドハウス ROUND HOUSE", "ラコステ LACOSTE", "ラスラー RUSTLER", "ラッセルアスレティック RUSSELL", "ラルフローレン Ralph Lauren", "ラングラー Wrangler", "ランズエンド LANDS'END", "リバティ LIBERTY", "リー Lee", "リーバイス Levi's", "リーボック Reebok", "レインスプーナー reyn spooner", "レッドキャップ RED KAP", "ロカウェア ROCA WEAR", "ロスコ Rothco", "ロンドンフォグ LONDONFOG", "ローレンラルフローレン LAUREN RALPH LAUREN", "A[X]IST", "ALSTYLE", "ANGRY BIRDS", "AS Colour", "ATLANCO", "ATTIC SALT", "AUBURN SPORTSWEAR", "AVATAR", "BASIC EDITIONS", "BOFF Jeans", "Botany 500", "Boyz n the Hood", "BRISCO BRANDS", "BROCKUM", "BUD LIGHT", "C.E.SCHMIDT", "CANVAS.", "CASH", "CHEROKEE", "Claiborne", "CONCEPTS", "Croft&Barrow", "D'AGOSTINO", "DAVID TAYLOR", "dbGEAR BIKER GEAR", "DEF LEPPARD", "Demon Slayer", "deva", "DOM", "DRAGONBALL Z", "DULUTH", "Dunbrooke", "ESSENTIALS", "FIFTHSUN", "FLUFFY.COM", "Funko DC", "GAME Sportswear", "Ghost Face", "GRIM DAYS", "HABAND", "haggar", "HARBOR BAY", "Harry potter", "HUNTERxHUNTER", "IN-N-OUT", "IZOD GOLF", "JERICO ATHLETIC", "Joseph & Feiss", "Ken Carson", "Liberty Blues", "LINEAUOMO", "m&m's", "MARC EDWARDS", "MENSWEAR", "MODA CAMPIA MODA", "Monterey Club", "Montgomery Ward", "MR.ROBOT", "MY HERO ACADEMIA", "NARUTO", "NEW STAR Classic Collection", "Next Level Apparel", "No Boundaries", "NORTHERN SPIRIT", "NUTMEG", "PACELLI", "PLUMA", "Poetic Justice", "POLO GOLF RALPH LAUREN", "PRO PLAYER", "PURITAN", "Rainforest Cafe", "REDHEAD", "Reed St. James", "RING OF FIRE", "RON JON SURF SHOP", "Roundtree & Yorke", "Royal Robbins", "S JEANS", "SADDLEBRED", "SAM MEYERS", "Selena", "shirt.woot!", "SILVER MOUNTAIN SPORTSWEAR", "SMITH'S WORKWEAR", "SONG OF ANARCHY", "Speedway Motorsports", "ST.JOHN'S BAY", "STAFFORD", "STRANGER THINGS", "Swingster", "SYNRGY", "TALLWOODS", "Tasso Elba", "The Prince Estate", "TRUE TIMBER", "VALENTINO FERREL", "VAN HEUSEN", "WALL STREET", "WALNUT CREEK", "Walt Disney World", "WORLD WIDE SPORTSMAN", "ZBB"]};
+function brandOptions() {
+  const group = (label, list) => `<optgroup label="${label}">` + list.map(b => `<option>${escHtml(b)}</option>`).join('') + '</optgroup>';
+  return '<option value="">一覧</option>' + group('よく出品する', BRAND_LIST.top) + group('すべて（五十音順）', BRAND_LIST.all);
+}
+function pickBrand(sel) {
+  if (sel.value) sel.previousElementSibling.value = sel.value;
+  sel.value = '';
+  saveData();
+}
+
+// 「前：◯◯」ボタン: 1つ前の商品から入る値をボタンに表示し、空なら隠す
+function prevValue(prev, name) {
+  if (name === 'nekoposu') return prev.querySelector('[name="nekoposu"]')?.checked ? '対応' : '';
+  return fieldVal(prev, name);
+}
+function updatePrevButtons(cards) {
+  cards.forEach((card, i) => card.querySelectorAll('.copy-btn').forEach(btn => {
+    const name = (btn.getAttribute('onclick').match(/'(\w+)'/) || [])[1];
+    const v = i ? prevValue(cards[i - 1], name) : '';
+    btn.hidden = !v;
+    btn.textContent = `前：${v}`;
+    btn.title = `前の商品の値を入れる：${v}`;
+  }));
+}
+
+// ===== 前商品コピー =====
+function copyPrev(btn, fieldName) {
+  const cards = [...document.querySelectorAll('.item-card')];
+  const card  = btn.closest('.item-card');
+  const idx   = cards.indexOf(card);
+  if (idx <= 0) { showToast('前の商品がありません'); return; }
+  const prev = cards[idx - 1];
+
+  if (fieldName === 'nekoposu') {
+    const src = prev.querySelector('[name="nekoposu"]');
+    const dst = card.querySelector('[name="nekoposu"]');
+    if (src && dst) dst.checked = src.checked;
+  } else if (fieldName === 'rank') {
+    const srcVal = prev.querySelector('[name="rank"]')?.value;
+    if (srcVal) {
+      card.querySelectorAll('.rank-btn').forEach(b => {
+        b.classList.toggle('selected', b.textContent === srcVal);
+      });
+      card.querySelector('[name="rank"]').value = srcVal;
+    }
+  } else {
+    const src = prev.querySelector(`[name="${fieldName}"]`);
+    const dst = card.querySelector(`[name="${fieldName}"]`);
+    if (src && dst) setValue(dst, src.value);
+  }
+
+  // フラッシュ
+  const dst = card.querySelector(`[name="${fieldName}"]`);
+  if (dst) {
+    dst.style.transition = 'background 0.05s';
+    dst.style.background = '#D4EDDA';
+    setTimeout(() => { dst.style.background = ''; }, 500);
+  }
+  saveData();
+}
+
+// ===== 保存 =====
+function attachSave() {
+  document.querySelectorAll('.item-card input, .item-card textarea, .item-card select').forEach(el => {
+    el.removeEventListener('change', saveData);
+    el.addEventListener('change', saveData);
+    el.removeEventListener('input', saveData);
+    el.addEventListener('input', saveData);
+  });
+  ['meta-prefix','meta-start-num'].forEach(id => {
+    const el = document.getElementById(id);
+    el.removeEventListener('change', saveData);
+    el.addEventListener('change', saveData);
+  });
+}
+
+function saveData() {
+  updateAllTitles();
+  queueSide();
+  try {
+    const items = [];
+    document.querySelectorAll('.item-card').forEach(card => {
+      const item = {};
+      card.querySelectorAll('input,textarea,select').forEach(inp => {
+        if (inp.name) item[inp.name] = inp.type==='checkbox' ? inp.checked : inp.value;
+      });
+      items.push(item);
+    });
+    localStorage.setItem(`${LS_KEY}${currentType}`, JSON.stringify({
+      prefix: document.getElementById('meta-prefix').value,
+      startNum: document.getElementById('meta-start-num').value,
+      items,
+    }));
+  } catch(e) {}
+}
+
+function loadData() {
+  currentId = null;
+  try {
+    const raw = localStorage.getItem(`${LS_KEY}${currentType}`);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data.items?.length) return false;
+    if (data.prefix)   document.getElementById('meta-prefix').value    = data.prefix;
+    if (data.startNum) document.getElementById('meta-start-num').value = data.startNum;
+    counter = 0;
+    document.getElementById('items-container').innerHTML = '';
+    data.items.forEach(item => {
+      counter++;
+      document.getElementById('items-container').insertAdjacentHTML('beforeend', buildCard(counter));
+      const card = document.querySelector(`.item-card[data-id="${counter}"]`);
+      Object.entries(item).forEach(([k,v]) => {
+        if (k === 'damage_markers') { restoreMarkers(card, v); return; }
+        const inp = card.querySelector(`[name="${k}"]`);
+        if (!inp) return;
+        if (inp.type==='checkbox') inp.checked = v;
+        else setValue(inp, v);
+        if (k==='rank' && v) {
+          card.querySelectorAll('.rank-btn').forEach(b => {
+            if (b.textContent===v) b.classList.add('selected');
+          });
+        }
+      });
+    });
+    updateCount(); attachSave(); return true;
+  } catch(e) { return false; }
+}
+
+// ===== CSV出力 =====
+// 品番が自動採番されただけのカードは「未入力」とみなす
+const CONTENT_FIELDS = ['material','staff','intro','rank','price','size','origin','era','brand','item_type','item_type2','keywords1','keywords2','pattern','color','damage',
+                        'shoulder','body_width','length','sleeve','yuki','waist','rise','inseam','thigh','hem','total_length'];
+function fieldVal(card, n) { const el = card.querySelector(`[name="${n}"]`); return el ? el.value.trim() : ''; }
+function hasContent(card) {
+  return CONTENT_FIELDS.some(n => fieldVal(card, n))
+      || +fieldVal(card, 'photo_n') > 0
+      || !['', '[]'].includes(fieldVal(card, 'damage_markers'));
+}
+function missingList(cards) {
+  return cards.map(card => {
+    const isPC = card.dataset.type === 'pc';
+    const need = [['rank','状態ランク'], ['price','販売価格'], ['item_type','アイテム種別①'],
+                  isPC ? ['waist','ウエスト'] : ['body_width','身幅']];
+    const miss = need.filter(([n]) => !fieldVal(card, n)).map(([, label]) => label);
+    if (!(+fieldVal(card, 'photo_n') > 0)) miss.push('写真');
+    return miss.length ? `${fieldVal(card, 'hinsban')}：${miss.join('・')}` : '';
+  }).filter(Boolean);
+}
+
+// ===== 写真（ブラウザ内のIndexedDBに保存。1500×1800・白背景・500KB以内のJPEGに変換） =====
+const PH_W = 1500, PH_H = 1800, PH_MAX = 500 * 1024, PH_LIMIT = 20;
+let _db = null;
+const phMem = {};   // IndexedDBが使えないときの一時置き場
+function idb() {
+  if (!_db) _db = new Promise((res, rej) => {
+    const r = indexedDB.open('bmemo-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return _db;
+}
+async function phGet(uid) {
+  try {
+    const db = await idb();
+    return await new Promise((res, rej) => { const q = db.transaction('p').objectStore('p').get(uid); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
+  } catch (e) { return phMem[uid] || []; }
+}
+async function phPut(uid, arr) {
+  phMem[uid] = arr;
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const tx = db.transaction('p', 'readwrite'); tx.objectStore('p').put(arr, uid); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  } catch (e) {}
+}
+async function phDelete(uid) {
+  delete phMem[uid];
+  try {
+    const db = await idb();
+    await new Promise(res => { const tx = db.transaction('p', 'readwrite'); tx.objectStore('p').delete(uid); tx.oncomplete = res; tx.onerror = res; });
+  } catch (e) {}
+}
+
+async function phConvert(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const c = document.createElement('canvas'); c.width = PH_W; c.height = PH_H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, PH_W, PH_H);
+  const k = Math.min(PH_W / bmp.width, PH_H / bmp.height), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(bmp, Math.round((PH_W - w) / 2), Math.round((PH_H - h) / 2), w, h);
+  if (bmp.close) bmp.close();
+  let b = null;
+  for (let q = 0.92; q >= 0.4; q -= 0.06) {
+    b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    if (b.size <= PH_MAX) break;
+  }
+  return b;
+}
+
+async function phRender(card) {
+  const box = card.querySelector('.ph-list');
+  if (!box) return;
+  const list = await phGet(fieldVal(card, 'uid'));
+  box.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+  box.innerHTML = list.length ? list.map((p, i) =>
+    `<div class="ph"><img src="${URL.createObjectURL(p.blob)}" alt="" title="${escHtml(p.name || '')}"><span class="ph-n">${i + 1}</span>` +
+    `<div class="ph-b"><button type="button" title="前へ" onclick="phMove(this,${i},-1)">◀</button><button type="button" title="後ろへ" onclick="phMove(this,${i},1)">▶</button><button type="button" class="x" title="外す" onclick="phRemove(this,${i})">✕</button></div></div>`).join('')
+    : '<div class="ph-empty">写真がまだありません。「写真を選ぶ」か、ここに写真をドラッグしてください。</div>';
+  const n = card.querySelector('[name="photo_n"]');
+  if (n.value !== String(list.length)) { n.value = list.length; saveData(); }
+}
+async function phAddFiles(card, files) {
+  files = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/i.test(f.name))
+               .sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
+  if (!files.length) return;
+  const uid = fieldVal(card, 'uid'), list = await phGet(uid), st = card.querySelector('.ph-stat'), fail = [];
+  for (let i = 0; i < files.length; i++) {
+    if (list.length >= PH_LIMIT) { fail.push(files[i].name + '（1商品20枚まで）'); continue; }
+    st.textContent = `変換中 ${i + 1} / ${files.length}`;
+    try { list.push({ name: files[i].name, blob: await phConvert(files[i]) }); } catch (e) { fail.push(files[i].name); }
+  }
+  await phPut(uid, list);
+  st.textContent = fail.length ? '追加できなかった写真：' + fail.join('、') : '';
+  await phRender(card); saveData();
+}
+function phAdd(input) { const card = input.closest('.item-card'), fs = [...input.files]; input.value = ''; phAddFiles(card, fs); }
+function phDrop(e, zone) { e.preventDefault(); zone.classList.remove('drag'); phAddFiles(zone.closest('.item-card'), [...e.dataTransfer.files]); }
+async function phMove(btn, i, d) {
+  const card = btn.closest('.item-card'), uid = fieldVal(card, 'uid'), list = await phGet(uid), j = i + d;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  await phPut(uid, list); phRender(card);
+}
+async function phRemove(btn, i) {
+  const card = btn.closest('.item-card'), uid = fieldVal(card, 'uid'), list = await phGet(uid);
+  list.splice(i, 1);
+  await phPut(uid, list); phRender(card);
+}
+
+// ===== 出品データの書き出し・読み込み（写真つきの1ファイル。店舗EC台帳の「新規登録」で読み込む） =====
+const TABS = ['tc', 'sc', 'jc', 'pc'];
+function storedItems(tab) {
+  try { return JSON.parse(localStorage.getItem(LS_KEY + tab))?.items || []; } catch (e) { return []; }
+}
+function itemMissing(it, tab) {
+  const need = [['rank', '状態ランク'], ['price', '販売価格'], ['item_type', 'アイテム種別①'], tab === 'pc' ? ['waist', 'ウエスト'] : ['body_width', '身幅'],
+                ['base_title', '商品名'], ['base_desc', '商品説明']];
+  const miss = need.filter(([n]) => !String(it[n] || '').trim()).map(([, l]) => l);
+  if (!(+it.photo_n > 0)) miss.push('写真');
+  if (!/^[A-Za-z0-9_-]{1,50}$/.test(String(it.hinsban || '').trim())) miss.push('品番（半角英数字と - _ のみ）');
+  const p = Number(it.price); if (it.price && (!Number.isInteger(p) || p < 50)) miss.push('販売価格（50円以上の整数）');
+  const st = Number(it.stock); if (!Number.isInteger(st) || st < 1) miss.push('在庫数');
+  if (chLen(it.base_title || '') > TITLE_MAX) miss.push('商品名（255文字まで）');
+  return miss;
+}
+const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+
+async function exportBundle() {
+  saveData();
+  const all = [];
+  TABS.forEach(tab => storedItems(tab).forEach(it => { if (String(it.hinsban || '').trim() && (it.brand || it.item_type || +it.photo_n > 0 || it.price)) all.push({ tab, it }); }));
+  if (!all.length) { showToast('入力データがありません'); return; }
+  const ng = all.map(({ tab, it }) => { const m = itemMissing(it, tab); return m.length ? `${it.hinsban}：${m.join('・')}` : ''; }).filter(Boolean);
+  const codes = all.map(x => String(x.it.hinsban).trim()), dup = codes.filter((c, i) => codes.indexOf(c) !== i);
+  if (dup.length) { alert('品番が重なっています：' + [...new Set(dup)].join('、')); return; }
+  let targets = all;
+  if (ng.length) {
+    if (!confirm(`未入力の項目がある商品が${ng.length}件あります。\n\n${ng.slice(0, 12).join('\n')}${ng.length > 12 ? '\nほか' : ''}\n\n入力が揃った商品だけを書き出しますか？`)) return;
+    targets = all.filter(({ tab, it }) => !itemMissing(it, tab).length);
+    if (!targets.length) { showToast('書き出せる商品がありません'); return; }
+  }
+  showToast('写真をまとめています…');
+  const items = [];
+  for (const { tab, it } of targets) {
+    const ph = await phGet(it.uid), photos = [];
+    for (const p of ph) photos.push(await blobToDataUrl(p.blob));
+    items.push({ tab, code: String(it.hinsban).trim(), name: it.base_title.trim(), detail: it.base_desc, price: Number(it.price), stock: Number(it.stock), photos, fields: it });
+  }
+  const bundle = { format: 'bmemo-1', shop: SHOP, season: document.getElementById('meta-season').value.trim(), exported: new Date().toISOString(), items };
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  const fname = `出品データ_${SHOP}_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.json`;
+  const blob = new Blob([JSON.stringify(bundle)], { type: 'application/json' });
+  // iPad・iPhone：共有シート（「ファイルに保存」など）で渡す。PCは通常のダウンロード
+  const file = (typeof File === 'function') ? new File([blob], fname, { type: 'application/json' }) : null;
+  if (/iPad|iPhone/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // 写真をまとめている間にタップの有効時間が切れるので、もう一度押してもらう
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(24,32,46,.55);display:grid;place-items:center;z-index:99';
+      ov.innerHTML = `<div style="background:#fff;border-radius:8px;padding:20px;max-width:320px;text-align:center;font-size:14px;line-height:1.7"><p>${items.length}件の出品データができました。</p><button style="margin-top:12px;font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:6px;background:var(--accent);color:#fff">ファイルに保存する</button><p style="margin-top:10px"><a href="#" style="color:#4A5568;font-size:12px">閉じる</a></p></div>`;
+      ov.querySelector('button').onclick = async () => { try { await navigator.share({ files: [file], title: fname }); ov.remove(); showToast('書き出しました'); } catch (e) {} };
+      ov.querySelector('a').onclick = ev => { ev.preventDefault(); ov.remove(); };
+      document.body.appendChild(ov);
+      return;
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname; a.click();
+  showToast(`${items.length}件を書き出しました（${fname}）`);
+}
+
+async function importBundle(input) {
+  const file = input.files[0]; input.value = '';
+  if (!file) return;
+  let b;
+  try { b = JSON.parse(await file.text()); } catch (e) { alert('読み込めないファイルです'); return; }
+  if (b.format !== 'bmemo-1' || !Array.isArray(b.items)) { alert('商品採寸メモの出品データではありません'); return; }
+  if (b.shop !== SHOP) { alert(`このファイルは別の店用です（${b.shop === 'fuzz' ? 'fuzz city' : 'GROOVY'}）。${SHOP_NAME}の採寸メモでは読み込めません`); return; }
+  const tabs = [...new Set(b.items.map(x => x.tab))];
+  if (!confirm(`${b.items.length}件を読み込みます。\n同じタブに入力中のデータは、このファイルの内容に置き換わります。よろしいですか？`)) return;
+  for (const tab of tabs) {
+    const its = b.items.filter(x => x.tab === tab);
+    for (const x of its) {
+      const ph = [];
+      for (let i = 0; i < x.photos.length; i++) ph.push({ name: `${x.code}_${i + 1}.jpg`, blob: await (await fetch(x.photos[i])).blob() });
+      await phPut(x.fields.uid, ph);
+    }
+    try { localStorage.setItem(LS_KEY + tab, JSON.stringify({ prefix: shopPrefix(tab), startNum: '', items: its.map(x => x.fields) })); } catch (e) { alert('ブラウザに保存できないため、読み込めません'); return; }
+  }
+  const btn = document.querySelector('.tab-btn.active');
+  document.getElementById('meta-start-num').value = '';
+  switchTab(currentType, btn);
+  showToast(`${b.items.length}件を読み込みました`);
+}
+
+function clearAll() {
+  if (!confirm('このタブのデータをすべてクリアしますか？')) return;
+  try { localStorage.removeItem(`${LS_KEY}${currentType}`); } catch(e) {}
+  document.getElementById('meta-start-num').value = '';
+  renderAll(10);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// 初期化
+(function init() {
+  try { if (localStorage.getItem('bmemo_ui_titles') === '0') document.getElementById('meta-titles').checked = false; } catch(e) {}
+  applyTitleToggle();
+  const cfg = SVG_DATA['tc'];
+  document.getElementById('type-badge').textContent = `${cfg.label}`;
+  document.getElementById('meta-prefix').value = shopPrefix('tc');
+  initSeason();
+  if (!loadData()) renderAll(10);
+})();
+</script>
+<datalist id="brand-list"><option value="アイゾッド IZOD"><option value="アディダス adidas"><option value="アロー ARROW"><option value="アンダーアーマー UNDER ARMOUR"><option value="アンビル anvil"><option value="アヴィレックス AVIREX"><option value="ウォールズ Walls"><option value="ウルヴァリン WOLVERINE"><option value="ウールリッチ Wool rich"><option value="エアロポステール AEROPOSTALE"><option value="エディーバウアー Eddie Bauer"><option value="エルエルビーン L.L.Bean"><option value="オニータ ONEITA"><option value="オービス ORVIS"><option value="オールドネイビー OLD NAVY"><option value="カルバンクライン Calvin Klein"><option value="カーハート Carhartt"><option value="キイ KEY"><option value="ギャップ Gap"><option value="ギルダン GILDAN"><option value="クイックシルバー QUIKSILVER"><option value="グレイトフルデッド Grateful Dead"><option value="コカコーラ Coca-Cola"><option value="コロナ CORONA"><option value="コロンビア Columbia"><option value="コンフォートカラーズ COMFORT COLORS"><option value="ザノースフェイス THE NORTH FACE"><option value="ショーンジョン SEANJOHN"><option value="シーシーエム CCM"><option value="ジェイクルー J.Crew"><option value="ジェフリービーン Geoffrey Beene"><option value="ジャンスポーツ JAN SPORT"><option value="ジャンセン Jantzen"><option value="ジャージーズ JERZEES"><option value="ジョンストンアンドマーフィー JOHNSTON&amp;MURPHY"><option value="ジョージ George."><option value="ジーエイチバスカンパニー G.H.BASS &amp; COMPANY"><option value="スターウォーズ STAR WARS"><option value="スターター STARTER"><option value="スティーブアンドバリーズ STEVE &amp; BARRY&#x27;S"><option value="ステットソン STETSON"><option value="ソノマ sonoma"><option value="タルテックス TULTEX"><option value="チャップス CHAPS"><option value="チャンピオン Champion"><option value="ティンバーランド Timberland"><option value="テンダーラビンケア TLC"><option value="ディズニー Disney"><option value="ディズニーストア Disney STORE"><option value="ディッキーズ Dickies"><option value="デルタ DELTA"><option value="トゥルースペック TRU-SPEC"><option value="トゥルーレリジョン TRUE RELIGION"><option value="トミージーンズ Tommy Jeans"><option value="トミーバハマ Tommy Bahama"><option value="トミーヒルフィガー TOMMY HILFIGER"><option value="トミーヒルフィガーゴルフ TOMMY HILFIGER GOLF"><option value="ドッカーズ DOCKERS"><option value="ナイキ NIKE"><option value="ニルヴァーナ NIRVANA"><option value="ノーティカ NAUTICA"><option value="ハーレー Hurley"><option value="ハーレーダビッドソン Harley-Davidson"><option value="バンズ VANS"><option value="パタゴニア patagonia"><option value="ビタースウィート bittersweet"><option value="ビッグスミス BIG SMITH"><option value="ピエールカルダン pierre cardin"><option value="ファイブイレブンタクティカル 5.11 Tactical"><option value="フィラ FILA"><option value="フェイデッドグローリー FadedGlory"><option value="フォーティセブン 47"><option value="フブ Fubu"><option value="フルーツオブザルーム FRUIT OF THE LOOM"><option value="フローシャイム FLORSHEIM"><option value="ブルックスブラザーズ Brooks Brothers"><option value="プレイボーイ PLAY BOY"><option value="ヘインズ Hanes"><option value="ベイサイド BAY SIDE"><option value="ペリーエリス PERRY ELLIS"><option value="ペンドルトン PENDLETON"><option value="ポラロイド POLAROID"><option value="ポロバイラルフローレン Polo By Ralph Lauren"><option value="ポロラルフローレン POLO RALPH LAUREN"><option value="マジェスティック Majestic"><option value="マスターズ MASTERS"><option value="ミッチェルアンドネス MITCHELL &amp; NESS"><option value="ミネトンカ Minnetonka"><option value="モッシモ MOSSIMO"><option value="モンタージュ MONTAGE"><option value="ラウンドハウス ROUND HOUSE"><option value="ラコステ LACOSTE"><option value="ラスラー RUSTLER"><option value="ラッセルアスレティック RUSSELL"><option value="ラルフローレン Ralph Lauren"><option value="ラングラー Wrangler"><option value="ランズエンド LANDS&#x27;END"><option value="リバティ LIBERTY"><option value="リー Lee"><option value="リーバイス Levi&#x27;s"><option value="リーボック Reebok"><option value="レインスプーナー reyn spooner"><option value="レッドキャップ RED KAP"><option value="ロカウェア ROCA WEAR"><option value="ロスコ Rothco"><option value="ロンドンフォグ LONDONFOG"><option value="ローレンラルフローレン LAUREN RALPH LAUREN"><option value="A[X]IST"><option value="ALSTYLE"><option value="ANGRY BIRDS"><option value="AS Colour"><option value="ATLANCO"><option value="ATTIC SALT"><option value="AUBURN SPORTSWEAR"><option value="AVATAR"><option value="BASIC EDITIONS"><option value="BOFF Jeans"><option value="Botany 500"><option value="Boyz n the Hood"><option value="BRISCO BRANDS"><option value="BROCKUM"><option value="BUD LIGHT"><option value="C.E.SCHMIDT"><option value="CANVAS."><option value="CASH"><option value="CHEROKEE"><option value="Claiborne"><option value="CONCEPTS"><option value="Croft&amp;Barrow"><option value="D&#x27;AGOSTINO"><option value="DAVID TAYLOR"><option value="dbGEAR BIKER GEAR"><option value="DEF LEPPARD"><option value="Demon Slayer"><option value="deva"><option value="DOM"><option value="DRAGONBALL Z"><option value="DULUTH"><option value="Dunbrooke"><option value="ESSENTIALS"><option value="FIFTHSUN"><option value="FLUFFY.COM"><option value="Funko DC"><option value="GAME Sportswear"><option value="Ghost Face"><option value="GRIM DAYS"><option value="HABAND"><option value="haggar"><option value="HARBOR BAY"><option value="Harry potter"><option value="HUNTERxHUNTER"><option value="IN-N-OUT"><option value="IZOD GOLF"><option value="JERICO ATHLETIC"><option value="Joseph &amp; Feiss"><option value="Ken Carson"><option value="Liberty Blues"><option value="LINEAUOMO"><option value="m&amp;m&#x27;s"><option value="MARC EDWARDS"><option value="MENSWEAR"><option value="MODA CAMPIA MODA"><option value="Monterey Club"><option value="Montgomery Ward"><option value="MR.ROBOT"><option value="MY HERO ACADEMIA"><option value="NARUTO"><option value="NEW STAR Classic Collection"><option value="Next Level Apparel"><option value="No Boundaries"><option value="NORTHERN SPIRIT"><option value="NUTMEG"><option value="PACELLI"><option value="PLUMA"><option value="Poetic Justice"><option value="POLO GOLF RALPH LAUREN"><option value="PRO PLAYER"><option value="PURITAN"><option value="Rainforest Cafe"><option value="REDHEAD"><option value="Reed St. James"><option value="RING OF FIRE"><option value="RON JON SURF SHOP"><option value="Roundtree &amp; Yorke"><option value="Royal Robbins"><option value="S JEANS"><option value="SADDLEBRED"><option value="SAM MEYERS"><option value="Selena"><option value="shirt.woot!"><option value="SILVER MOUNTAIN SPORTSWEAR"><option value="SMITH&#x27;S WORKWEAR"><option value="SONG OF ANARCHY"><option value="Speedway Motorsports"><option value="ST.JOHN&#x27;S BAY"><option value="STAFFORD"><option value="STRANGER THINGS"><option value="Swingster"><option value="SYNRGY"><option value="TALLWOODS"><option value="Tasso Elba"><option value="The Prince Estate"><option value="TRUE TIMBER"><option value="VALENTINO FERREL"><option value="VAN HEUSEN"><option value="WALL STREET"><option value="WALNUT CREEK"><option value="Walt Disney World"><option value="WORLD WIDE SPORTSMAN"><option value="ZBB"></datalist>
+</body>
+</html>
