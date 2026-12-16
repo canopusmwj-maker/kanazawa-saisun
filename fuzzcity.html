@@ -836,7 +836,7 @@ function buildCard(id) {
         </div>
         <div class="fr fr-b">
           <div class="field"><div class="field-label">柄 ${cb('pattern')}</div><input type="text" name="pattern" placeholder="プリント"></div>
-          <div class="field"><div class="field-label">カラー ${cb('color')}</div><select name="color">${colorOptions()}</select></div>
+          <div class="field"><div class="field-label">カラー ${cb('color')}</div><input type="text" name="color" placeholder="ブラック"></div>
         </div>
         <div class="fr fr-c">
           <div class="field"><div class="field-label">カテゴリー<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（自動判定。違うときだけ選ぶ）</span></div>
@@ -1441,7 +1441,7 @@ function buildTitle(card) {
   const g = n => fieldVal(card, n);
   if (!g('brand') && !g('item_type')) return '';
   const bp = brandParts(g('brand')), sz = sizeStr(card), era = g('era');
-  const color = g('color').replace(/系$/, '');
+  const color = colorKei(g('color'));
   let t = [era, originMade(g('origin')), bp.en, g('item_type'), g('pattern'), color, sz ? 'メンズ' + sz : '',
            bp.jp, '古着', era ? 'ヴィンテージ' : '', g('hinsban')].filter(Boolean).join(' ');
   const season = (document.getElementById('meta-season').value || '').trim(), cc = effCat(card).code;
@@ -1475,7 +1475,7 @@ function buildDesc(card) {
   const vint = SHOP === 'fuzz' && card.querySelector('[name="vintage_note"]')?.checked ? DESC_VINTAGE + '\n' : '';
   return `(商品説明) ${[autoIntro(card), g('intro')].filter(Boolean).join('\n')}\n\n\n(サイズ)\n${g('staff') ? '着用スタッフ：' + g('staff') + '\n' : ''}表記サイズ：${sz ? 'メンズ' + sz : ''}\n` +
     `実寸値（※必ず実寸値を参考にしてください。）\n${ml}\n*採寸は平置きにて計測しております。\n*手作業になりますので若干の誤差はご了承下さい。\n\n` +
-    `(カラー)：${g('color').replace(/系$/, '')}\n\n(素材)：${g('material')}\n\n(生産国)：${originMade(g('origin'))}\n\n(商品状態)：${state}\n\n` +
+    `(カラー)：${colorKei(g('color'))}\n\n(素材)：${g('material')}\n\n(生産国)：${originMade(g('origin'))}\n\n(商品状態)：${state}\n\n` +
     `${DESC_NOTES}\n${vint}*以上ご理解の上、ご購入いただけると幸いです。\n\n${SHOP_FOOT}`;
 }
 
@@ -1563,10 +1563,13 @@ function applyTitleToggle() {
 
 // ===== カラー =====
 const COLOR_LIST = ["ブラック系", "ホワイト系", "グレー系", "ネイビー系", "ブルー系", "ベージュ系", "カーキ系", "ブラウン系", "グリーン系", "レッド系", "ピンク系", "オレンジ系", "イエロー系", "パープル系", "マルチカラー", "インディゴ系", "カモフラージュ系", "バーガンディ系", "ライトブルー系", "オリーブグリーン系", "サックスブルー系", "ダークグレー系", "ヘザーグレー系", "クリーム系", "ライトグリーン系", "ピスタチオ系", "蛍光イエロー系", "ライトブラウン系", "グレーベージュ系", "オリーブ系", "ダークブラウン系"];
-function colorOptions() { return '<option value="">未選択</option>' + COLOR_LIST.map(c => `<option>${c}</option>`).join(''); }
-// 保存データや読み込んだCSVに一覧にない色があっても消えないように、選択肢に足してから値を入れる
+/* 商品名・商品説明用：「ブラック」→「ブラック系」。入力が「ブラック系」「マルチカラー」ならそのまま */
+function colorKei(c) {
+  const s = (c || '').trim();
+  return s && !/系$/.test(s) && !/^マルチ/.test(s) ? s + '系' : s;
+}
+// 保存データや読み込んだデータの値を入れる
 function setValue(el, v) {
-  if (el.name === 'color' && v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
   el.value = v;
 }
 
