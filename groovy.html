@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="採寸メモ GROOVY">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1D5A47">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADOElEQVR4nO3czU0cQRSF0cZyFi0xYSBBAE4GQSxIJOMAWBAGC/LwwhLGMHeYnxbz+tU5C4Rmgeiqb6opuuDi8vpugm1+bH0VxMEu4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iH5Ohb08PUwD2NzcTyVd1PwXDINkUTyRireVAcuYSl51uTgKjtGw114rjmqjM/gI1IqDUgrFUepNc0Z1xqFQHFQjDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHKzzb2WT388v0wr9utpMq2LlIBIHkTiIxEEkDiJx0Gsru7o94UpZOYjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJx0OvBmzOk38PKQSQOInEQiYNIHETioNdWdnV7wpWychCJg0gcROIgEgeROIjEQSQOInEQiYNIHETioNeDN2dIv4eVg0gcROIgEgeROIjEQa+tbKk94Xx79fr4PHVk5TjJfHv19rEfcRxvftdEyz7EcaT5Uw39+hDHMebQQbM+xHGweWcBnfoQx2HmPea+TR/iOMC836y32dmKY1/zYGWs9Zdg32ze+zbRqQwrx9fmUcsQxxfmgcsQxy7z2GWII5qHL8MPpNsNuDHZysrxkTLeiOM/ynhPHP8oo2EcizzLUEbDOBY5i6WMhnEschZLGQ3jWOQsljIaxrHIWSxlNIxjkbNYymgYxyJnsZTRM449J2zHfUcZbeM4pQ+P0/rHcVwfyhgljkP7UMZYcZz+88fRX3AQ645jwel8fXxWRrc4FulDFm3jOHF2ldE8jqPnWBlDxHHETCtjoDgOmm9lDBfH1lnf5xWGiOPD3P/9/PMrDBrHjiaUsb+2cbibtIpjc3N/7m+hhE2ZcSgUB9XUiqPOm+ZcSo1ArTiqjc7g114ujoJjNOxVX1xe301VvTw9TAPY1MtiBXFwXhVvKxQhDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDKfkD0FrUqBqq61YAAAAASUVORK5CYII=">
 <title>商品採寸メモ（GROOVY）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 :root {
   --bg:           #EEF1F6;
@@ -47,7 +47,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: var(--font-ui), sans-serif;
   font-size: 13px;
   background: var(--bg);
   color: var(--ink);
@@ -60,7 +60,7 @@ input[type="number"],
 input[type="date"],
 textarea,
 select {
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: var(--font-ui), sans-serif;
   font-size: 13px;
   color: var(--ink);
   background: var(--input-bg);
@@ -111,7 +111,7 @@ select { cursor: pointer; }
   flex: 1;
 }
 .tab-btn {
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: var(--font-ui), sans-serif;
   font-size: 12px;
   font-weight: 600;
   padding: 6px 14px;
@@ -132,7 +132,7 @@ select { cursor: pointer; }
   flex-shrink: 0;
 }
 .btn {
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: var(--font-ui), sans-serif;
   font-size: 12px;
   font-weight: 600;
   padding: 7px 16px;
@@ -285,7 +285,7 @@ select { cursor: pointer; }
 
 /* コピーボタン */
 .copy-btn {
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: var(--font-ui), sans-serif;
   font-size: 9px;
   font-weight: 700;
   padding: 1px 5px;
@@ -315,7 +315,7 @@ select { cursor: pointer; }
   border-radius: 50%;
   border: 2px solid var(--accent);
   background: transparent;
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: var(--font-ui), sans-serif;
   font-size: 13px;
   font-weight: 700;
   color: var(--accent);
@@ -386,7 +386,7 @@ select { cursor: pointer; }
   gap: 4px;
 }
 .mode-btn {
-  font-family: 'Noto Sans JP', sans-serif;
+  font-family: var(--font-ui), sans-serif;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 10px;
@@ -506,6 +506,7 @@ select { cursor: pointer; }
 .sec-label { font-size: 10px; font-weight: 700; color: var(--ink-mid); letter-spacing: 0.06em;
   margin: 14px 0 8px; padding-top: 10px; border-top: 1px dashed var(--rule-light); display: flex; gap: 8px; align-items: baseline; }
 .sec-label small { font-weight: 500; color: var(--ink-light); letter-spacing: 0; }
+.card-intro { border-top: 1px solid var(--rule); padding: 10px 16px; }
 .card-titles { border-top: 1px solid var(--rule); padding: 8px 16px 8px; background: var(--row-stripe); }
 .tt-head { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; margin-bottom: 4px; display: flex; gap: 8px; align-items: baseline; }
 .tt-head small { font-weight: 500; color: var(--ink-light); letter-spacing: 0; }
@@ -518,7 +519,7 @@ select { cursor: pointer; }
 .tt-count b { font-size: 13px; color: var(--ink); font-weight: 700; }
 .tt-count.over b { color: #C0392B; }
 .tt-count small { margin-left: 3px; color: var(--ink-light); font-size: 10px; }
-.tt-copy { font-family: 'Noto Sans JP', sans-serif; font-size: 10px; font-weight: 700; padding: 3px 0; border-radius: 4px;
+.tt-copy { font-family: var(--font-ui), sans-serif; font-size: 10px; font-weight: 700; padding: 3px 0; border-radius: 4px;
   border: 1px solid var(--rule); background: var(--paper); color: var(--ink-mid); cursor: pointer; }
 .tt-copy:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
 .tt-copy.done { background: #D4EDDA; color: #1A6B36; border-color: #1A6B36; }
@@ -530,7 +531,7 @@ body.hide-titles .card-titles { display: none; }
 .zone-list { display: flex; flex-direction: column; gap: 3px; font-size: 10px; }
 .mk-row { display: grid; grid-template-columns: 1fr 74px 62px; gap: 4px; align-items: center; }
 .mk-z { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
-.mk-row select { font-family: 'Noto Sans JP', sans-serif; font-size: 10px; padding: 2px 2px; border: 1px solid var(--input-border);
+.mk-row select { font-family: var(--font-ui), sans-serif; font-size: 10px; padding: 2px 2px; border: 1px solid var(--input-border);
   border-radius: 3px; background: var(--input-bg); color: var(--ink); min-width: 0; }
 .tt-cond { padding: 2px 0 8px; }
 .tt-inline { margin-top: 10px; }
@@ -596,7 +597,7 @@ body.hide-titles .card-titles { display: none; }
 .guide { display: none; }  /* 採寸位置の図は 2026-12-16 に非表示。戻すときはこの行を消す */
 .guide .body { fill: var(--garment-fill); stroke: var(--garment-stroke); stroke-width: 1.2; stroke-linejoin: round; }
 .guide .ln { stroke: var(--ink-mid); stroke-width: 1; fill: none; }
-.guide text { font-size: 10px; fill: var(--ink-mid); font-family: 'Noto Sans JP', sans-serif; font-weight: 600;
+.guide text { font-size: 10px; fill: var(--ink-mid); font-family: var(--font-ui), sans-serif; font-weight: 600;
   paint-order: stroke; stroke: var(--garment-fill); stroke-width: 3px; }
 .guide .on .ln { stroke: #C0392B; stroke-width: 2.6; }
 .guide .on text { fill: #C0392B; font-weight: 700; font-size: 12px; }
@@ -609,7 +610,7 @@ body.hide-titles .card-titles { display: none; }
   .side-sum { font-size: 12px; font-weight: 600; color: var(--ink-mid); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
   .side-sum b { font-size: 18px; color: var(--ink); }
   .side-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-  .no { font: 600 12px/1 'Noto Sans JP', sans-serif; font-variant-numeric: tabular-nums; padding: 9px 0; border-radius: 4px;
+  .no { font: 600 12px/1 var(--font-ui), sans-serif; font-variant-numeric: tabular-nums; padding: 9px 0; border-radius: 4px;
     border: 1px dashed var(--rule); background: transparent; color: var(--ink-light); cursor: pointer; }
   .no.part { border: 1px solid #B7862A; background: rgba(214,158,46,0.16); color: var(--ink); }
   .no.done { border: 1px solid var(--accent); background: var(--accent); color: #fff; }
@@ -647,12 +648,12 @@ body.hide-titles .card-titles { display: none; }
 .tt-count { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-mid); margin-top: 4px; }
 .tt-count.over { color: #C0392B; font-weight: 700; }
 .cond-row textarea.tall { min-height: 280px; }
-.card-photos { border-top: 1px solid var(--rule); padding: 10px 16px 12px; }
+.card-photos { border-bottom: 1px solid var(--rule); padding: 12px 16px; }
 .ph-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .ph-head b { font-size: 12px; color: var(--accent); }
 .ph-head small { font-size: 11px; color: var(--ink-light); }
 .ph-stat { font-size: 11px; color: var(--ink-mid); }
-.ph-add { font-family: 'Noto Sans JP', sans-serif; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 4px; border: 1px solid var(--accent); background: var(--paper); color: var(--accent); cursor: pointer; }
+.ph-add { font-family: var(--font-ui), sans-serif; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 4px; border: 1px solid var(--accent); background: var(--paper); color: var(--accent); cursor: pointer; }
 .ph-add:hover { background: var(--accent-light); }
 .ph-zone { border: 1px dashed var(--rule); border-radius: 6px; padding: 8px; min-height: 64px; }
 .ph-zone.drag { border-color: var(--accent); background: var(--accent-light); }
@@ -662,7 +663,7 @@ body.hide-titles .card-titles { display: none; }
 .ph img { pointer-events: none; }
 .ph.moving { opacity: 0.3; outline: 2px dashed var(--accent); outline-offset: -2px; }
 .ph-ghost { position: fixed; z-index: 98; pointer-events: none; margin: 0; transform: scale(1.06); box-shadow: 0 10px 24px rgba(24,32,46,0.35); }
-.ph-empty { font-size: 12px; color: var(--ink-light); padding: 14px 4px; }
+.ph-empty { grid-column: 1 / -1; font-size: 12px; color: var(--ink-light); padding: 14px 4px; }
 .ph { position: relative; border: 1px solid var(--rule); border-radius: 4px; background: #fff; overflow: hidden; }
 .ph img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: contain; background: #fff; }
 .ph-n { position: absolute; left: 4px; top: 4px; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 1px 5px; border-radius: 3px; background: rgba(24,32,46,0.72); color: #fff; }
@@ -681,6 +682,139 @@ body.hide-titles .card-titles { display: none; }
 .fr-c { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fr select, .fr input { width: 100%; }
 @media (max-width: 600px) { .fr-c { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== v4 デザイン =====
+   方針：古着屋の「下げ札と台帳」。白い紙・墨の文字・細い罫線。店の色は小さな四角と選択中の印だけ。
+   角は2px、影なし。品番・数字は等幅。 */
+:root:root {
+  --font-ui: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --shop: #1D5A47;
+  --bg: #EDEDEA; --paper: #FFFFFF; --row-stripe: #F7F7F5;
+  --ink: #161614; --ink-mid: #55554F; --ink-light: #8A8A82;
+  --rule: #D3D3CD; --rule-light: #E5E5E0;
+  --accent: #161614; --accent-2: #1D5A47; --accent-light: #F1F1EE; --card-border-l: #161614;
+  --input-bg: #FFFFFF; --input-border: #C9C9C2; --input-focus: #1D5A47; --neko-color: #161614;
+  --solid: #161614; --on-solid: #FFFFFF; --alert: #A8362A;
+  --r: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme="light"]) {
+    --bg: #101010; --paper: #1A1A19; --row-stripe: #161615;
+    --ink: #ECECE7; --ink-mid: #B4B4AC; --ink-light: #85857D;
+    --rule: #363633; --rule-light: #2A2A28;
+    --accent: #ECECE7; --accent-light: #232321; --card-border-l: #ECECE7;
+    --input-bg: #141413; --input-border: #42423E; --neko-color: #ECECE7;
+    --solid: #ECECE7; --on-solid: #161614; --alert: #E58377;
+  }
+}
+body { font-family: var(--font-ui); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; font-feature-settings: "palt"; }
+:focus-visible { outline: 2px solid var(--shop); outline-offset: 1px; }
+
+/* ヘッダー */
+.app-header { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--ink); box-shadow: none; flex-wrap: wrap; gap: 0 24px; padding: calc(10px + env(safe-area-inset-top, 0px)) 24px 0; }
+.app-title { font-size: 15px; font-weight: 700; letter-spacing: .14em; padding-bottom: 10px; }
+.shop-tag { border: 0; border-radius: 0; padding: 0; margin-left: 14px; font: 600 11px var(--font-code); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-mid); vertical-align: 1px; }
+.shop-tag::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; background: var(--shop); }
+.header-actions { margin-left: auto; padding-bottom: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.tabs { flex: 1 1 100%; order: 3; gap: 28px; padding: 0; overflow: visible; }
+.tab-btn { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--ink-light); font-size: 14px; font-weight: 700; letter-spacing: .08em; padding: 8px 2px 9px; }
+.tab-btn:hover:not(.active) { background: transparent; color: var(--ink); }
+.tab-btn.active { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn, .btn-clear, .btn-add { border-radius: var(--r); font-size: 13px; font-weight: 500; letter-spacing: .04em; background: transparent; color: var(--ink); border: 1px solid var(--input-border); }
+.btn:hover { opacity: 1; border-color: var(--ink); }
+.btn-export { background: var(--solid); color: var(--on-solid); border-color: var(--solid); font-weight: 700; }
+
+/* 条件の行 */
+.meta-bar { background: var(--paper); border-bottom: 1px solid var(--rule); }
+.meta-field { font-size: 12px; font-weight: 500; letter-spacing: .06em; }
+.meta-field input[type="text"] { font-family: var(--font-code); }
+.meta-field input[type="checkbox"] { accent-color: var(--solid); width: 16px; height: 16px; }
+.count-badge { font: 500 12px var(--font-code); color: var(--ink-mid); }
+.type-badge { display: none; }
+
+/* 入力部品 */
+input[type="text"], input[type="number"], input[type="date"], textarea, select { font-family: var(--font-ui); border: 1px solid var(--input-border); border-radius: var(--r); background: var(--input-bg); }
+input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+::placeholder { color: var(--ink-light); opacity: .65; }
+input[type="number"], input[name="hinsban"] { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+.field { gap: 5px; }
+.field-label, .tt-head, .damage-lbl { color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+.field-label.req::after { color: var(--alert); font-size: 11px; }
+.field-hint, .tt-head small, .sec-label small { color: var(--ink-light); letter-spacing: .02em; font-weight: 400; }
+.copy-btn { border: 0; background: transparent; border-radius: 0; color: var(--ink-light); font: 500 11px var(--font-ui); text-decoration: underline; text-underline-offset: 3px; }
+.copy-btn:hover { background: transparent; color: var(--ink); }
+
+/* 商品カード（1点ぶんの下げ札） */
+.item-card { border: 1px solid var(--rule); border-radius: var(--r); margin-bottom: 28px; }
+.item-card:hover { box-shadow: none; }
+.card-header { background: var(--paper); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule-light); padding: 14px 16px; align-items: flex-start; gap: 14px; }
+.card-num { font: 500 20px/1 var(--font-code); color: var(--ink); width: 34px; padding-top: 22px; }
+.btn-remove { border: 0; font-size: 12px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+.btn-remove:hover { background: transparent; color: var(--alert); }
+.card-photos, .card-intro { border-color: var(--rule-light); padding: 16px; }
+.card-fields { padding: 18px 16px 8px; }
+.card-titles { background: var(--row-stripe); border-top: 1px solid var(--rule); padding: 14px 16px; }
+.fr { gap: 12px; margin-bottom: 14px; }
+.sec-label { color: var(--ink); font-size: 11px; letter-spacing: .1em; border-top: 1px solid var(--rule-light); padding-top: 14px; margin-top: 18px; flex-wrap: wrap; }
+.row-7 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.price-wrap .yen { font-family: var(--font-code); }
+
+/* チェックボックス */
+.vint { display: flex; align-items: center; gap: 10px; margin-top: 12px; min-height: 32px; font-size: 13px; cursor: pointer; }
+.vint input, .neko-wrap input[type="checkbox"] { width: 20px; height: 20px; flex: none; accent-color: var(--solid); }
+.neko-lbl { color: var(--ink) !important; font-weight: 500; }
+
+/* 写真 */
+.ph-head b { color: var(--ink); font-size: 11px; letter-spacing: .1em; }
+.ph-add { border: 1px solid var(--ink); border-radius: var(--r); color: var(--ink); background: var(--paper); font-weight: 700; padding: 8px 18px; }
+.ph-add:hover { background: var(--accent-light); }
+.ph-zone { border: 1px solid var(--rule-light); border-radius: var(--r); background: var(--row-stripe); }
+.ph { border-radius: 0; }
+.ph-n { border-radius: 0; font-family: var(--font-code); background: rgba(22,22,20,.75); }
+.ph:first-child .ph-n { background: var(--shop); }
+.ph-b button:hover { background: var(--accent-light); color: var(--ink); }
+
+/* 文章・ボタン類 */
+.tt-copy { border-radius: var(--r); font-family: var(--font-ui); background: var(--paper); }
+.tt-copy:hover { background: var(--accent-light); color: var(--ink); border-color: var(--ink); }
+.tt-count, .tt-count b { font-family: var(--font-code); }
+.tt-type b { color: var(--ink); }
+.tt-warn { color: var(--alert); }
+.toast { background: var(--solid); color: var(--on-solid); border-radius: var(--r); }
+
+@media (max-width: 960px) {
+  .app-header { padding-left: 14px; padding-right: 14px; }
+  .btn { min-height: 40px; }
+  .card-num { padding-top: 26px; }
+}
+@media (max-width: 600px) {
+  .header-actions { margin-left: 0; width: 100%; justify-content: flex-start; }
+  .row-7 { grid-template-columns: minmax(0, 1fr); }
+  .card-num { display: none; }
+}
+@media (min-width: 961px) {
+  .side { top: 93px; height: calc(100vh - 93px); }
+  .no { font-family: var(--font-code); border-radius: var(--r); }
+  .no.done { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+  .no.cur { outline-color: var(--shop); }
+  .side-key .k-done::before { background: var(--solid); border-color: var(--solid); }
+  .pager .btn.next { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+}
+/* 品番・在庫数・販売価格は1行にまとめる（在庫数は細く） */
+.card-header .row-1 { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 2.3fr); gap: 10px; min-width: 0; }
+.card-header .row-1 > * { grid-column: auto; min-width: 0; }
+.card-header .row-1 input { width: 100%; min-width: 0; }
+.card-foot { display: flex; justify-content: flex-end; border-top: 1px solid var(--rule); padding: 12px 16px; }
+.card-foot .btn-remove { margin: 0; min-height: 40px; padding: 8px 14px; border: 1px solid var(--input-border); border-radius: var(--r); text-decoration: none; color: var(--ink-mid); }
+.card-foot .btn-remove:hover { border-color: var(--alert); color: var(--alert); }
+.ask { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 20px; background: rgba(16,16,15,.5); }
+.ask-box { width: 100%; max-width: 380px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: var(--r); padding: 22px 20px 16px; }
+.ask-box p { white-space: pre-line; font-size: 14px; line-height: 1.8; }
+.ask-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.ask-btns .btn { min-height: 44px; }
+.ask-btns .ask-ok { background: var(--alert); border-color: var(--alert); color: #fff; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -693,11 +827,11 @@ body.hide-titles .card-titles { display: none; }
     <button class="tab-btn" onclick="switchTab('pc',this)">ボトムス</button>
   </div>
   <div class="header-actions">
-    <button class="btn btn-export" onclick="exportBundle()">↓ 出品データを書き出す</button>
-    <button class="btn btn-clear"  onclick="document.getElementById('csv-file').click()">↑ 読み込み</button>
+    <button class="btn btn-export" onclick="exportBundle()">出品データを書き出す</button>
+    <button class="btn btn-clear"  onclick="document.getElementById('csv-file').click()">読み込み</button>
     <input type="file" id="csv-file" accept=".json,application/json" hidden onchange="importBundle(this)">
-    <button class="btn btn-add"    onclick="addItem()">＋ 追加</button>
-    <button class="btn btn-clear"  onclick="clearAll()">✕ クリア</button>
+    <button class="btn btn-add"    onclick="addItem()">商品を追加</button>
+    <button class="btn btn-clear"  onclick="clearAll()">クリア</button>
   </div>
 </div>
 
@@ -796,6 +930,16 @@ function buildCard(id) {
 
   return `
   <div class="item-card" data-id="${id}" data-type="${currentType}">
+    <div class="card-photos">
+      <input type="hidden" name="uid" value="${newUid()}">
+      <input type="hidden" name="photo_n" value="0">
+      <div class="ph-head"><b>写真</b><small>BASEに載せる順に並べる（1枚目がメイン）。写真を長押しして動かすと並べ替え。1500×1800・白背景・500KB以内に自動で変換</small>
+        <button class="ph-add" type="button" onclick="this.nextElementSibling.click()">写真を選ぶ</button><input type="file" accept="image/*" multiple hidden onchange="phAdd(this)">
+        <span class="ph-stat"></span></div>
+      <div class="ph-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="phDrop(event,this)">
+        <div class="ph-list"></div>
+      </div>
+    </div>
     <div class="card-header">
       <span class="card-num">${id}</span>
       <!-- Row1: 品番・ネコポス・ランク・価格 -->
@@ -816,7 +960,6 @@ function buildCard(id) {
           </div>
         </div>
       </div>
-      <button class="btn-remove" onclick="removeCard(${id})">削除</button>
     </div>
     <div class="card-body">
       <div class="card-fields">
@@ -854,9 +997,7 @@ function buildCard(id) {
         <div class="fields-grid row-7" style="margin-top:10px">
           <div class="field"><div class="field-label">素材 ${cb('material')}</div><input type="text" name="material" placeholder="コットン100%"></div>
           <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><div class="brand-wrap"><input type="text" name="staff" placeholder="メンズ身長180cm 普通体型"><select class="brand-pick" onchange="pickStaff(this)" title="よく使う着用スタッフから選ぶ" aria-label="着用スタッフを一覧から選ぶ">${staffOptions()}</select></div></div>
-          ${SHOP === 'fuzz' ? `<div class="field"><div class="field-label">ヴィンテージ注意書き</div><div class="neko-wrap"><input type="checkbox" name="vintage_note" id="vn-${id}" checked><label class="neko-lbl" for="vn-${id}">入れる</label></div></div>` : '<div></div>'}
         </div>
-        <div class="field" style="margin-top:10px"><div class="field-label">商品説明の一言<span class="field-hint">　「年代・ブランド・種別になります。」は自動で入る。ここに書いた文は、その次の行に入る</span></div><textarea name="intro" rows="2" placeholder="例）肉厚で暖かく、普段使いしやすい一着です。"></textarea></div>
         ${rowPants}
       </div>
       <div class="card-damage">
@@ -881,15 +1022,9 @@ function buildCard(id) {
         <div class="damage-memo"><textarea name="damage" placeholder="補足メモ（任意）"></textarea></div>
       </div>
     </div>
-    <div class="card-photos">
-      <input type="hidden" name="uid" value="${newUid()}">
-      <input type="hidden" name="photo_n" value="0">
-      <div class="ph-head"><b>写真</b><small>BASEに載せる順に並べる（1枚目がメイン）。写真を長押しして動かすと並べ替え。1500×1800・白背景・500KB以内に自動で変換</small>
-        <button class="ph-add" type="button" onclick="this.nextElementSibling.click()">写真を選ぶ</button><input type="file" accept="image/*" multiple hidden onchange="phAdd(this)">
-        <span class="ph-stat"></span></div>
-      <div class="ph-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="phDrop(event,this)">
-        <div class="ph-list"></div>
-      </div>
+    <div class="card-intro">
+      <div class="field"><div class="field-label">商品説明の一言<span class="field-hint">　「年代・ブランド・種別になります。」は自動で入る。ここに書いた文は、その次の行に入る</span></div><textarea name="intro" rows="2" placeholder="例）肉厚で暖かく、普段使いしやすい一着です。"></textarea></div>
+      ${SHOP === 'fuzz' ? `<label class="vint" for="vn-${id}"><input type="checkbox" name="vintage_note" id="vn-${id}" checked><span>ヴィンテージ注意書きを商品説明に入れる</span></label>` : ''}
     </div>
     <div class="card-titles">
       <div class="tt-cond tt-state">
@@ -910,6 +1045,7 @@ function buildCard(id) {
       </div>
       <div class="tt-dyn"></div>
     </div>
+    <div class="card-foot"><button class="btn-remove" type="button" onclick="removeCard(${id})">この商品を削除</button></div>
   </div>`;
 }
 
@@ -949,7 +1085,33 @@ function addItem() {
   showCard(counter, true);
 }
 
-function removeCard(id) {
+/* ブラウザの確認画面は、環境によって表示されずに進むことがあるため、画面の中に出す */
+function askUser(message, okLabel = 'はい') {
+  return new Promise(resolve => {
+    if (document.querySelector('.ask')) return resolve(false);
+    const ov = document.createElement('div');
+    ov.className = 'ask';
+    ov.innerHTML = '<div class="ask-box" role="alertdialog" aria-modal="true"><p></p><div class="ask-btns">' +
+      '<button type="button" class="btn ask-no">キャンセル</button><button type="button" class="btn ask-ok"></button></div></div>';
+    ov.querySelector('p').textContent = message;
+    ov.querySelector('.ask-ok').textContent = okLabel;
+    const done = v => { document.removeEventListener('keydown', key, true); ov.remove(); resolve(v); };
+    const key = e => { if (e.key === 'Escape') done(false); };
+    ov.querySelector('.ask-no').onclick = () => done(false);
+    ov.querySelector('.ask-ok').onclick = () => done(true);
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(ov);
+    ov.querySelector('.ask-no').focus();
+  });
+}
+
+async function removeCard(id) {
+  const target = document.querySelector(`.item-card[data-id="${id}"]`);
+  // 何か入力してあるときは、消す前に確認する
+  if (target && (hasContent(target) || ['title_edited', 'desc_edited'].some(n => fieldVal(target, n) === '1'))) {
+    const name = [fieldVal(target, 'hinsban'), fieldVal(target, 'item_type')].filter(Boolean).join(' ');
+    if (!await askUser(`この商品${name ? '（' + name + '）' : ''}の入力内容と写真を削除します。元に戻せません。\nよろしいですか？`, '削除する')) return;
+  }
   const cards = allCards(), i = cards.findIndex(c => c.dataset.id === String(id));
   currentId = (cards[i + 1] || cards[i - 1])?.dataset.id ?? null;
   const rc = document.querySelector(`.item-card[data-id="${id}"]`);
@@ -1924,7 +2086,7 @@ async function exportBundle() {
   if (dup.length) { alert('品番が重なっています：' + [...new Set(dup)].join('、')); return; }
   let targets = all;
   if (ng.length) {
-    if (!confirm(`未入力の項目がある商品が${ng.length}件あります。\n\n${ng.slice(0, 12).join('\n')}${ng.length > 12 ? '\nほか' : ''}\n\n入力が揃った商品だけを書き出しますか？`)) return;
+    if (!await askUser(`未入力の項目がある商品が${ng.length}件あります。\n\n${ng.slice(0, 12).join('\n')}${ng.length > 12 ? '\nほか' : ''}\n\n入力が揃った商品だけを書き出しますか？`)) return;
     targets = all.filter(({ tab, it }) => !itemMissing(it, tab).length);
     if (!targets.length) { showToast('書き出せる商品がありません'); return; }
   }
@@ -1969,7 +2131,7 @@ async function importBundle(input) {
   if (b.shop !== SHOP) { alert(`このファイルは別の店用です（${b.shop === 'fuzz' ? 'fuzz city' : 'GROOVY'}）。${SHOP_NAME}の採寸メモでは読み込めません`); return; }
   b.items.forEach(x => { if (x.tab !== 'pc') x.tab = 'tc'; });
   const tabs = [...new Set(b.items.map(x => x.tab))];
-  if (!confirm(`${b.items.length}件を読み込みます。\n同じタブに入力中のデータは、このファイルの内容に置き換わります。よろしいですか？`)) return;
+  if (!await askUser(`${b.items.length}件を読み込みます。\n同じタブに入力中のデータは、このファイルの内容に置き換わります。よろしいですか？`)) return;
   for (const tab of tabs) {
     const its = b.items.filter(x => x.tab === tab);
     for (const x of its) {
@@ -1985,8 +2147,8 @@ async function importBundle(input) {
   showToast(`${b.items.length}件を読み込みました`);
 }
 
-function clearAll() {
-  if (!confirm('このタブのデータをすべてクリアしますか？')) return;
+async function clearAll() {
+  if (!await askUser('このタブのデータをすべてクリアしますか？\n元に戻せません。', 'クリアする')) return;
   try { localStorage.removeItem(`${LS_KEY}${currentType}`); } catch(e) {}
   document.getElementById('meta-start-num').value = '';
   renderAll(10);
