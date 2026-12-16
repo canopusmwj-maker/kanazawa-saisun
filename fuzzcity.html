@@ -1657,11 +1657,19 @@ function originMade(o) {
   return s && !/製$/.test(s) ? s + '製' : s;
 }
 
+/* 年代：数字だけ（90、00、1980など）なら 's を付ける。90s・90’s は 90's にそろえ、重ねない。'96 のような単年はそのまま */
+function eraText(v) {
+  const s = (v || '').trim().normalize('NFKC').replace(/[’‘′`´]/g, "'");
+  if (!s || /^'\d/.test(s)) return s;
+  if (/(\d{2}|\d{4})\s*'?s$/i.test(s)) return s.replace(/\s*'?s$/i, "'s");
+  return /(^|\D)(\d{2}|\d{4})$/.test(s) ? s + "'s" : s;
+}
+
 // 商品名：[年代] [生産国] [英語ブランド] [種別] [サイズ] [品番]【シーズン+カテゴリ】
 function buildTitle(card) {
   const g = n => fieldVal(card, n);
   if (!g('brand') && !g('item_type')) return '';
-  const bp = brandParts(g('brand')), sz = sizeStr(card), era = g('era');
+  const bp = brandParts(g('brand')), sz = sizeStr(card), era = eraText(g('era'));
   // ブランドは英語表記を使う。英語がないブランドは、入力のまま入れる
   let t = [era, originMade(g('origin')), bp.en || bp.jp, g('item_type'), sizeForTitle(sz),
            g('hinsban')].filter(Boolean).join(' ');
@@ -1692,7 +1700,7 @@ function isKarenRing(card) {
 function autoIntro(card) {
   if (isKarenRing(card)) return KAREN_INTRO;
   const g = n => fieldVal(card, n), bp = brandParts(g('brand'));
-  const w = [g('era'), originMade(g('origin')), bp.jp || bp.en, g('item_type')].filter(Boolean).join(' ');
+  const w = [eraText(g('era')), originMade(g('origin')), bp.jp || bp.en, g('item_type')].filter(Boolean).join(' ');
   return w ? w + 'になります。' : '';
 }
 
