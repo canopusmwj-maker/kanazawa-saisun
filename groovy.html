@@ -814,6 +814,10 @@ input[type="number"], input[name="hinsban"] { font-family: var(--font-code); fon
 .ask-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .ask-btns .btn { min-height: 44px; }
 .ask-btns .ask-ok { background: var(--alert); border-color: var(--alert); color: #fff; font-weight: 700; }
+[hidden] { display: none !important; }
+.row-goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.goods-none { grid-column: 1 / -1; font-size: 12px; color: var(--ink-light); }
+@media (max-width: 420px) { .tabs .tab-btn { padding-left: 10px; padding-right: 10px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -825,6 +829,8 @@ input[type="number"], input[name="hinsban"] { font-family: var(--font-code); fon
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('tc',this)">トップス</button>
     <button class="tab-btn" onclick="switchTab('pc',this)">ボトムス</button>
+    <button class="tab-btn" onclick="switchTab('ac',this)">小物</button>
+    <button class="tab-btn" onclick="switchTab('sh',this)">靴</button>
   </div>
   <div class="header-actions">
     <button class="btn btn-export" onclick="exportBundle()">出品データを書き出す</button>
@@ -872,6 +878,8 @@ input[type="number"], input[name="hinsban"] { font-family: var(--font-code); fon
 
 <script>
 const SVG_DATA = {
+  ac: { label:'小物', front:'', back:'' },
+  sh: { label:'靴', front:'', back:'' },
   tc: {
     label:'トップス', prefix:['tc'],
     front:`<svg viewBox="0 0 62 74" width="76" height="91"><path class="g-fill" d="M21,6 L10,10 L0,22 L5,32 L18,26 L18,72 L44,72 L44,26 L57,32 L62,22 L52,10 L41,6 Q31,17 21,6Z"/><path class="g-stroke" d="M21,6 L10,10 L0,22 L5,32 L18,26 L18,72 L44,72 L44,26 L57,32 L62,22 L52,10 L41,6 Q31,17 21,6Z"/></svg>`,
@@ -916,8 +924,9 @@ function cb(fieldName) {
 function buildCard(id) {
   const cfg  = SVG_DATA[currentType];
   const isPC = (currentType === 'pc');
-  const ph1  = isPC ? 'デニムパンツ / ハーフパンツ 等' : 'CLASSIC FIT 長袖ボタンダウンシャツ 等';
-  const phSize = isPC ? 'W44/L32' : 'XL';
+  const isGoods = currentType === 'ac' || currentType === 'sh';
+  const ph1  = { pc: 'Denim Pants / Shorts 等', ac: 'Ring / Cap / Shoulder Bag / Sunglasses 等', sh: 'Leather Shoes / Boots / Sneakers 等' }[currentType] || 'CLASSIC FIT 長袖ボタンダウンシャツ 等';
+  const phSize = { pc: 'W44/L32', ac: '17号 / FREE', sh: 'US8(JP26cm)' }[currentType] || 'XL';
   const mf = (name, label, ph) => `<div class="field"><div class="field-label">${label}</div><input type="number" step="0.5" min="0" inputmode="decimal" name="${name}" placeholder="${ph}"></div>`;
   const rowPants = `
         <div class="sec-label">採寸（cm）<small>平置きで測る。${isPC ? 'ウエスト' : '身幅'}は片側の長さを入れる（実寸は2倍で自動計算）${isPC ? '' : '。ラグラン袖は「ラグラン袖」にチェック（肩幅・袖丈なし／裄丈を入力）'}</small></div>
@@ -927,6 +936,16 @@ function buildCard(id) {
             : `<div class="field"><div class="field-label">袖の種類</div><div class="neko-wrap"><input type="checkbox" name="raglan" id="raglan-${id}"><label class="neko-lbl" style="color:var(--accent)" for="raglan-${id}">ラグラン袖</label></div></div>`
               + mf('shoulder','肩幅','52') + mf('body_width','身幅（片側）','60') + mf('length','着丈','72') + mf('sleeve','袖丈','62') + mf('yuki','裄丈（ラグランのみ）','88')}
         </div>${guideSVG(isPC)}</div>`;
+
+  const gf = f => `<div class="field" data-k="${f.kinds.join(' ')}"><div class="field-label">${f.label}<span class="field-hint">（${f.unit}）</span></div><input type="number" step="0.1" min="0" inputmode="decimal" name="${f.name}"></div>`;
+  const rowGoods = !isGoods ? '' : `
+        <div class="sec-label">採寸<small>種類に合わせた欄が出る。測らない欄は空のままでよい</small></div>
+        <div class="fields-grid row-goods">${GOODS_FIELDS[currentType].map(gf).join('')}<div class="goods-none">この種類は採寸欄がありません（サイズ欄に号数を入力）</div></div>`;
+  const kindRow = !isGoods ? '' : `
+        <div class="fr fr-b">
+          <div class="field"><div class="field-label">種類</div><select name="item_kind"><option value="">アイテム名から自動で判定</option>${KINDS[currentType].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+          <div class="field"><div class="field-label">商品状態</div><select name="cond_state"><option value="">自動（used品／カレンシルバーは新品）</option><option>used品。</option><option>新品</option><option>デッドストック(未使用)品。</option></select></div>
+        </div>`;
 
   return `
   <div class="item-card" data-id="${id}" data-type="${currentType}">
@@ -975,6 +994,7 @@ function buildCard(id) {
         <div class="fr fr-w">
           <div class="field"><div class="field-label req">アイテム名 ${cb('item_type')}</div><input type="text" name="item_type" placeholder="${ph1}"></div>
         </div>
+        ${kindRow}
         <div class="tt-cond tt-inline">
           <div class="tt-head">商品名<small>入力から自動で作る。直接直した場合はその内容を優先（「自動」で作り直し）</small></div>
           <div class="cond-row">
@@ -998,7 +1018,7 @@ function buildCard(id) {
           <div class="field"><div class="field-label">素材 ${cb('material')}</div><input type="text" name="material" placeholder="コットン100%"></div>
           <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><div class="brand-wrap"><input type="text" name="staff" placeholder="メンズ身長180cm 普通体型"><select class="brand-pick" onchange="pickStaff(this)" title="よく使う着用スタッフから選ぶ" aria-label="着用スタッフを一覧から選ぶ">${staffOptions()}</select></div></div>
         </div>
-        ${rowPants}
+        ${isGoods ? rowGoods : rowPants}
       </div>
       <div class="card-damage">
         <div class="marker-mode">
@@ -1208,7 +1228,7 @@ document.addEventListener('keydown', e => {
   const t = e.target, card = t.closest?.('.item-card');
   if (!card || t.tagName !== 'INPUT') return;
   e.preventDefault();
-  const list = [...card.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="file"]):not(:disabled), select:not(.brand-pick), textarea[name="damage"]')];
+  const list = [...card.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="file"]):not(:disabled), select:not(.brand-pick), textarea[name="damage"]')].filter(x => !x.closest('[hidden]'));
   list[list.indexOf(t) + 1]?.focus();
 });
 document.addEventListener('focusin', e => {
@@ -1385,6 +1405,64 @@ const TYPE_RULES  = [{"kind": "S", "type": "S30", "pattern": "スタジャン|�
 const TYPE_SUBS   = [{"type": "S01", "pattern": "ミュージック|バンド|ツアー|ロックt", "note": "半袖Tシャツ/ミュージックプリント"}, {"type": "S01", "pattern": "キャラクター|アニメ|イラスト|ディズニー|マーベル|スター・?ウォーズ", "note": "半袖Tシャツ/キャラクタープリント"}, {"type": "S01", "pattern": "無地", "note": "半袖Tシャツ/無地"}, {"type": "S13", "pattern": "長袖", "note": "ポロシャツ.ラガーシャツ/長袖"}, {"type": "S40", "pattern": "ニットベスト", "note": "ベスト/ニットベスト"}, {"type": "S01", "pattern": "ロゴ|文字", "note": "半袖Tシャツ：ヤフオク「文字、ロゴ」"}];
 const TASTE_LIST  = ["アメカジ", "トラッド", "ストリート", "キャラクター", "ミリタリー", "アウトドア", "スポーツ", "サーフ", "ミュージック", "アニメ", "カジュアル", "フォーマル", "アート"];
 
+// ===== 小物・靴の種類と採寸項目 =====
+const KINDS = {
+  ac: [['R01', 'リング'], ['R02', 'バングル・ブレスレット'], ['R03', 'ネックレス'], ['R04', 'サングラス・メガネ'], ['R05', 'キャップ・帽子'], ['R06', 'バッグ'], ['R09', 'その他の小物']],
+  sh: [['F01', 'シューズ（革靴など）'], ['F02', 'ブーツ'], ['F03', 'スニーカー']],
+};
+const SHOE_KINDS = ['F01', 'F02', 'F03'];
+const GOODS_FIELDS = {
+  ac: [
+    { name: 'inner', label: '内径', unit: 'mm', kinds: ['R02'] },
+    { name: 'neck_len', label: '全長', unit: 'cm', kinds: ['R03'] },
+    { name: 'lens_w', label: 'レンズ横幅', unit: 'mm', kinds: ['R04'] },
+    { name: 'bridge', label: '間隔(鼻ブリッジ幅)', unit: 'mm', kinds: ['R04'] },
+    { name: 'frame_w', label: 'フレーム幅', unit: 'mm', kinds: ['R04'] },
+    { name: 'frame_max', label: 'フレーム最大幅', unit: 'mm', kinds: ['R04'] },
+    { name: 'lens_h', label: '天地幅(レンズ縦幅)', unit: 'mm', kinds: ['R04'] },
+    { name: 'temple', label: 'テンプル長さ', unit: 'mm', kinds: ['R04'] },
+    { name: 'brim', label: 'ツバ長さ', unit: 'cm', kinds: ['R05'] },
+    { name: 'head', label: '頭周り', unit: 'cm', kinds: ['R05'] },
+    { name: 'cap_depth', label: '深さ', unit: 'cm', kinds: ['R05'] },
+    { name: 'bag_h', label: '縦', unit: 'cm', kinds: ['R06'] },
+    { name: 'bag_w', label: '横', unit: 'cm', kinds: ['R06'] },
+    { name: 'bag_d', label: 'マチ', unit: 'cm', kinds: ['R06'] },
+    { name: 'strap', label: 'ストラップ全長', unit: 'cm', kinds: ['R06'] },
+    { name: 'long_side', label: '長辺', unit: 'cm', kinds: ['R09'] },
+    { name: 'short_side', label: '短辺', unit: 'cm', kinds: ['R09'] },
+  ],
+  sh: [
+    { name: 'sole_len', label: '全長', unit: 'cm', kinds: SHOE_KINDS },
+    { name: 'sole_w', label: '底幅', unit: 'cm', kinds: SHOE_KINDS },
+    { name: 'instep', label: '甲周り', unit: 'cm', kinds: SHOE_KINDS },
+    { name: 'opening', label: '履き口', unit: 'cm', kinds: SHOE_KINDS },
+  ],
+};
+const GOODS_RULES = {
+  ac: [['R02', 'バングル|ブレスレット|bangle|bracelet'], ['R03', 'ネックレス|ペンダント|チョーカー|necklace|pendant|choker'],
+       ['R01', 'リング|指輪|\\brings?\\b'], ['R04', 'サングラス|メガネ|眼鏡|sunglass|glasses|eyewear'],
+       ['R05', 'キャップ|ハット|帽子|ビーニー|\\bcap\\b|\\bhat\\b|beanie'],
+       ['R06', 'バッグ|ポーチ|リュック|ポシェット|\\bbag\\b|pouch|pochette|backpack|tote']],
+  sh: [['F03', 'スニーカー|sneaker|コルテッツ|cortez|one\\s*star|all\\s*star|\\bera\\b'], ['F02', 'ブーツ|ペコス|boots?\\b|pecos'],
+       ['F01', '革靴|レザーシューズ|ローファー|モカシン|shoes?\\b|loafer|oxford|derby|wing\\s*tip|straight\\s*tip|moccasin']],
+};
+// 種別の判定（画面の商品にも、保存した商品にも使う）
+function typeIdOf(tab, itemType, kind) {
+  const text = typeNorm(itemType || '');
+  if (tab === 'ac' || tab === 'sh') {
+    if (kind) return kind;
+    const hit = GOODS_RULES[tab].find(([, p]) => new RegExp(p).test(text));
+    return hit ? hit[0] : (tab === 'ac' && SHOP === 'groovy' ? 'R09' : '');   // GROOVYの小物はカテゴリーが1つ
+  }
+  if (tab === 'pc') {   // ボトムスはカテゴリーが1つなので、必ず決める（記号のためにショーツだけ分ける）
+    if (/ハーフパンツ|ショーツ|ショートパンツ|バミューダ|shorts\b|short\s*pants|bermuda/.test(text)) return 'P03';
+    const r = TYPE_RULES.find(r => r.kind === 'P' && new RegExp(r.pattern).test(text));
+    return r ? r.type : 'P02';
+  }
+  const r = TYPE_RULES.find(r => r.kind === 'S' && (!r.tabs || r.tabs.includes(tab)) && new RegExp(r.pattern).test(text));
+  return r ? r.type : '';
+}
+
 // ===== BASEのカテゴリ（店ごと）。[カテゴリID, 表示名, 商品名の末尾の記号] =====
 const BCATS = {
   fuzz: [
@@ -1393,7 +1471,7 @@ const BCATS = {
       [4720105, "Men's > Shirts & Polos > S/S Shirts & Polos", 'HS'], [4720106, "Men's > Shirts & Polos > L/S Shirts & Polos", 'NS'],
       [4720109, "Men's > Sweatshirts & Hoodies", 'SW'], [4720115, "Men's > Knitwear & Cardigans", 'KT'],
       [4720117, "Men's > Vests", 'JK'], [4720118, "Men's > Jackets & Outerwear", 'JK'], [4720119, "Men's > Bottoms", 'P'] ] },
-    { g: 'Footwear', items: [[6873740, 'Footwear > Dress Shoes', ''], [6873741, 'Footwear > Boots', ''], [6873743, 'Footwear > Sneakers', '']] },
+    { g: 'Footwear', items: [[6873740, 'Footwear > Dress Shoes', 'G'], [6873741, 'Footwear > Boots', 'G'], [6873743, 'Footwear > Sneakers', 'G']] },
     { g: 'Accessories', items: [[6873688, 'Accessories > Jewelry', 'G'], [6873689, 'Accessories > Eyewear', 'G'], [6873690, 'Accessories > Headwear', 'G'],
       [6873691, 'Accessories > Bags', 'G'], [6873693, 'Accessories > Others', 'G']] },
     { g: "Women's", items: [
@@ -1407,7 +1485,7 @@ const BCATS = {
       [6974964, 'メンズ > シャツ/ポロシャツ > 半袖', 'HS'], [6974966, 'メンズ > シャツ/ポロシャツ > 長袖', 'NS'],
       [6974925, 'メンズ > スウェット/パーカー', 'SW'], [6974926, 'メンズ > セーター/カーディガン', 'KT'],
       [6974928, 'メンズ > ベスト/ジレ', 'JKT'], [6974929, 'メンズ > ジャケット/アウター', 'JKT'], [1981445, 'メンズ > ボトムス', 'P'] ] },
-    { g: '靴', items: [[1981441, '靴 > ブーツ', ''], [1981442, '靴 > シューズ', ''], [1981443, '靴 > スニーカー', '']] },
+    { g: '靴', items: [[1981441, '靴 > ブーツ', 'G'], [1981442, '靴 > シューズ', 'G'], [1981443, '靴 > スニーカー', 'G']] },
     { g: 'その他', items: [[1981438, 'レディース/ユース', ''], [1981439, '小物/アクセサリー', 'G']] },
   ],
 };
@@ -1415,10 +1493,12 @@ const BCATS = {
 const CATMAP = {
   fuzz: { S01:4720101,S02:4720102,S03:4720101,S10:4720106,S11:4720105,S12:4720105,S13:4720105,S20:4720109,S21:4720109,S22:4720115,
           S30:4720118,S31:4720118,S32:4720118,S33:4720118,S34:4720118,S35:4720118,S36:4720118,S37:4720118,S40:4720117,
-          P01:4720119,P02:4720119,P03:4720119,P04:4720119,P05:4720119 },
+          P01:4720119,P02:4720119,P03:4720119,P04:4720119,P05:4720119,
+          R01:6873688,R02:6873688,R03:6873688,R04:6873689,R05:6873690,R06:6873691,R09:6873693,F01:6873740,F02:6873741,F03:6873743 },
   groovy: { S01:6974936,S02:6974937,S03:6974936,S10:6974966,S11:6974964,S12:6974964,S13:6974964,S20:6974925,S21:6974925,S22:6974926,
           S30:6974929,S31:6974929,S32:6974929,S33:6974929,S34:6974929,S35:6974929,S36:6974929,S37:6974929,S40:6974928,
-          P01:1981445,P02:1981445,P03:1981445,P04:1981445,P05:1981445 },
+          P01:1981445,P02:1981445,P03:1981445,P04:1981445,P05:1981445,
+          R01:1981439,R02:1981439,R03:1981439,R04:1981439,R05:1981439,R06:1981439,R09:1981439,F01:1981442,F02:1981441,F03:1981443 },
 };
 function bcatList() { return BCATS[SHOP].flatMap(g => g.items.map(([id, label, code]) => ({ id, label, code, group: g.g }))); }
 function catOptions(first) {
@@ -1428,15 +1508,7 @@ function catOptions(first) {
 function typeNorm(s) { return (s || '').normalize('NFKC').toLowerCase(); }
 // アイテム種別の文字と、タブ（品番の頭文字）から種別を判定する。判定ルールは「判定ルール.json」と共通
 function predictType(card) {
-  const g = n => { const e = card.querySelector(`[name="${n}"]`); return e ? e.value : ''; };
-  const text = typeNorm([g('item_type')].join(' '));
-  const tab = card.dataset.type, kind = tab === 'pc' ? 'P' : 'S';
-  for (const r of TYPE_RULES) {
-    if (r.kind !== kind) continue;
-    if (r.tabs && !r.tabs.includes(tab)) continue;
-    if (new RegExp(r.pattern).test(text)) return r.type;
-  }
-  return '';
+  return typeIdOf(card.dataset.type, fieldVal(card, 'item_type'), fieldVal(card, 'item_kind'));
 }
 function autoCat(card) {
   const typeId = predictType(card);
@@ -1518,7 +1590,7 @@ const SHOP_FOOT = SHOP === 'fuzz'
 const TITLE_MAX = 255;   // BASEの商品名は255文字まで
 
 // 品番の頭：fuzz city はパンツだけ fcp、それ以外は fc。GROOVY は gr
-function shopPrefix(tab) { return SHOP === 'fuzz' ? (tab === 'pc' ? 'fcp' : 'fc') : 'gr'; }
+function shopPrefix(tab) { return SHOP === 'fuzz' ? ({ pc: 'fcp', ac: 'fcg', sh: 'fcg' }[tab] || 'fc') : 'gr'; }
 function newUid() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
 function chLen(s) { return [...s].length; }
@@ -1547,7 +1619,8 @@ function catCode(typeId) {
   const j = SHOP === 'fuzz' ? 'JK' : 'JKT';
   const map = { S01:'T', S02:'T', S03:'T', S10:'NS', S11:'HS', S12:'HS', S13:'HS', S20:'SW', S21:'SW', S22:'KT',
     S30:j, S31:j, S32:j, S33:j, S34:j, S35:j, S36:'SW', S37:j, S40:j,
-    P01:'P', P02:'P', P03:(SHOP === 'groovy' ? 'SP' : 'P'), P04:'P', P05:'P' };
+    P01:'P', P02:'P', P03:(SHOP === 'groovy' ? 'SP' : 'P'), P04:'P', P05:'P',
+    R01:'G', R02:'G', R03:'G', R04:'G', R05:'G', R06:'G', R09:'G', F01:'G', F02:'G', F03:'G' };
   return map[typeId] || '';
 }
 
@@ -1557,11 +1630,11 @@ function brandParts(b) {
   return { jp: t.filter(nonAscii).join(' '), en: t.filter(x => !nonAscii(x)).join(' ') };
 }
 function sizeStr(card) {
-  const size = fieldVal(card, 'size');
+  const size = fieldVal(card, 'size').replace(/^(メンズ|size)\s*/i, '');
   if (!size || size === 'なし') return '';
   const letter = sizeLetter(size);
   if (letter) return letter;
-  return card.dataset.type === 'pc' ? (/^\d/.test(size) ? 'W' + size : size) : size;
+  return card.dataset.type === 'pc' && /^\d/.test(size) ? 'W' + size : size;
 }
 const SIZE_WORDS = { XS: 'XSMALL', S: 'SMALL', M: 'MEDIUM', L: 'LARGE', XL: 'XLARGE', '2XL': '2XLARGE', XXL: 'XXLARGE', '3XL': '3XLARGE', XXXL: 'XXXLARGE' };
 /* 小文字・全角で入力しても、英字サイズ（S, M, L, XL, 2XL, XXL など）として扱う */
@@ -1571,7 +1644,7 @@ function sizeLetter(size) {
 }
 /* 商品名用のサイズ */
 function sizeForTitle(sz) {
-  return SIZE_WORDS.hasOwnProperty(sz) ? SIZE_WORDS[sz] : (sz ? 'メンズ' + sz : '');
+  return SIZE_WORDS.hasOwnProperty(sz) ? SIZE_WORDS[sz] : (sz ? 'Size ' + sz : '');
 }
 function originJa(o) {
   const t = (o || '').trim().replace(/製$/, '');
@@ -1607,7 +1680,17 @@ const DESC_NOTES = [
 ].join('\n');
 const DESC_VINTAGE = '*ヴィンテージ商品のため、経年による使用感やリペア、ダメージ等がある場合がございます。\nまた。ご購入後のお取り扱い（着用・洗濯・保管等）によっては生地や縫製が劣化し、破損が生じる可能性もございますので、あらかじめご了承の上ご購入をお願いいたします。';
 
+const KAREN_INTRO = [
+  'こちらはカレンシルバーのリングになります',
+  'カレンシルバーはタイ北部やミャンマーの山間部に住む“カレン族”により丁寧に手作りされた高純度のシルバーアクセサリーです。',
+  'シルバ−925に比べ銀の含有率が95〜97.5％と高めで、材質的にもやや柔らかいのが特徴です。',
+  '自然や動物モチーフ、多種多様な刻印が非常に繊細なアクセサリーです。',
+].join('\n');
+function isKarenRing(card) {
+  return card.dataset.type === 'ac' && predictType(card) === 'R01' && /karen|カレン/i.test(fieldVal(card, 'brand') + fieldVal(card, 'item_type'));
+}
 function autoIntro(card) {
+  if (isKarenRing(card)) return KAREN_INTRO;
   const g = n => fieldVal(card, n), bp = brandParts(g('brand'));
   const w = [g('era'), originMade(g('origin')), bp.jp || bp.en, g('item_type')].filter(Boolean).join(' ');
   return w ? w + 'になります。' : '';
@@ -1617,13 +1700,25 @@ function autoIntro(card) {
 function buildDesc(card) {
   const g = n => fieldVal(card, n);
   if (!g('brand') && !g('item_type')) return '';
+  const tab = card.dataset.type, goods = tab === 'ac' || tab === 'sh', karen = isKarenRing(card);
+  const kind = goods ? predictType(card) : '';
   const sz = sizeStr(card);
   const ml = measureLines(card).filter(([, v]) => v !== null).map(([l, v]) => `${l}：${v}`).join('\n');
-  const cond = DAMAGE_FEATURE ? g('condition_text') : '', state = 'used品。' + cond;
-  const vint = SHOP === 'fuzz' && card.querySelector('[name="vintage_note"]')?.checked ? DESC_VINTAGE + '\n' : '';
-  return `(商品説明)\n${[autoIntro(card), g('intro')].filter(Boolean).join('\n')}\n\n\n(サイズ)\n${g('staff') ? '着用スタッフ：' + g('staff') + '\n' : ''}表記サイズ：${sz ? 'メンズ' + sz : ''}\n` +
-    `実寸値（※必ず実寸値を参考にしてください。）\n${ml}\n*採寸は平置きにて計測しております。\n*手作業になりますので若干の誤差はご了承下さい。\n\n` +
-    `(カラー)：${colorKei(g('color'))}\n\n(素材)：${g('material')}\n\n(生産国)：${originMade(g('origin'))}\n\n(商品状態)：${state}\n\n` +
+  const cond = DAMAGE_FEATURE ? g('condition_text') : '';
+  const state = goods ? (g('cond_state') || (karen ? '新品' : 'used品。')) : 'used品。' + cond;
+  const vint = SHOP === 'fuzz' && state !== '新品' && card.querySelector('[name="vintage_note"]')?.checked ? DESC_VINTAGE + '\n' : '';
+  const staff = g('staff') && !['R01', 'R02', 'R03'].includes(kind) ? '着用スタッフ：' + g('staff') + '\n' : '';
+  const note = '*採寸は平置きにて計測しております。\n*手作業になりますので若干の誤差はご了承下さい。';
+  const real = `実寸値（※必ず実寸値を参考にしてください。）\n${ml}`;
+  let sizeBlock;
+  if (!goods) sizeBlock = `${staff}表記サイズ：${sz ? 'メンズ' + sz : ''}\n${real}\n${note}`;
+  else if (kind === 'R01') sizeBlock = `サイズ：${/[0-9０-９]$/.test(sz) ? sz + '号' : sz}\n*手作業での採寸になりますので若干の誤差はご了承下さい。`;
+  else if (kind === 'R02') sizeBlock = [sz && `サイズ：${sz}`, ml, '*手作業になりますので若干の誤差はご了承下さい。'].filter(Boolean).join('\n');
+  else sizeBlock = [staff + `表記サイズ：${sz}`, ml && real, ml && note].filter(Boolean).join('\n');
+  const color = g('color') || (karen ? 'シルバー' : ''), material = g('material') || (karen ? 'シルバー95〜97.5％' : '');
+  const origin = originMade(g('origin') || (karen ? 'タイ' : ''));
+  return `(商品説明)\n${[autoIntro(card), g('intro')].filter(Boolean).join('\n')}\n\n\n(サイズ)\n${sizeBlock}\n\n` +
+    `(カラー)：${goods ? color : colorKei(color)}\n\n(素材)：${material}\n\n(生産国)：${origin}\n\n(商品状態)：${state}\n\n` +
     `${DESC_NOTES}\n${vint}*以上ご理解の上、ご購入いただけると幸いです。\n\n${SHOP_FOOT}`;
 }
 
@@ -1665,6 +1760,11 @@ function syncRaglan(card) {
 function measureLines(card) {
   const g = n => { const e = card.querySelector(`[name="${n}"]`); return e ? e.value.trim() : ''; };
   const val = v => v === '' ? null : v + 'cm';
+  const tab = card.dataset.type;
+  if (tab === 'ac' || tab === 'sh') {
+    const kind = predictType(card);
+    return GOODS_FIELDS[tab].filter(f => f.kinds.includes(kind)).map(f => [f.label, g(f.name) === '' ? null : g(f.name) + f.unit]);
+  }
   if (card.dataset.type === 'pc') {
     return [['ウエスト','waist'],['股上','rise'],['股下','inseam'],['ワタリ','thigh'],['裾幅','hem'],['総丈','total_length']]
       .map(([l, n]) => [l, val(g(n))]);
@@ -1679,8 +1779,25 @@ function measureLines(card) {
 }
 function measureText(card) { return measureLines(card).filter(([, v]) => v !== null).map(([l, v]) => `${l}：${v}`).join('\n'); }
 
+// 小物・靴：種類に合う採寸欄だけを出す
+function syncKind(card) {
+  const tab = card.dataset.type;
+  if (tab !== 'ac' && tab !== 'sh') return;
+  const kind = predictType(card), sel = card.querySelector('[name="item_kind"]');
+  const label = (KINDS[tab].find(k => k[0] === kind) || [])[1];
+  if (sel) sel.options[0].textContent = !sel.value && label ? `自動で判定（${label}）` : 'アイテム名から自動で判定';
+  // 種類がまだ分からないときは、靴は靴の欄、小物は欄を出さない
+  const shown = kind || (tab === 'sh' ? 'F01' : '');
+  card.querySelectorAll('.row-goods .field').forEach(f => { f.hidden = !f.dataset.k.split(' ').includes(shown); });
+  const none = card.querySelector('.goods-none');
+  if (none) {
+    none.hidden = !!card.querySelector('.row-goods .field:not([hidden])');
+    none.textContent = kind === 'R01' ? 'リングは採寸欄がありません（サイズ欄に号数を入力）' : 'アイテム名を入力するか、種類を選ぶと採寸欄が出ます';
+  }
+}
 function updateTitles(card) {
   syncRaglan(card);
+  syncKind(card);
   updateCondition(card);
   syncAuto(card, 'base_title', 'title_edited', buildTitle(card));
   syncAuto(card, 'base_desc', 'desc_edited', buildDesc(card));
@@ -1866,7 +1983,9 @@ function loadData() {
 // ===== CSV出力 =====
 // 品番が自動採番されただけのカードは「未入力」とみなす
 const CONTENT_FIELDS = ['material','staff','intro','rank','price','size','origin','era','brand','item_type','pattern','color','damage',
-                        'shoulder','body_width','length','sleeve','yuki','waist','rise','inseam','thigh','hem','total_length'];
+                        'shoulder','body_width','length','sleeve','yuki','waist','rise','inseam','thigh','hem','total_length',
+                        'item_kind','inner','neck_len','lens_w','bridge','frame_w','frame_max','lens_h','temple','brim','head','cap_depth','bag_h','bag_w','bag_d','strap','long_side','short_side',
+                        'sole_len','sole_w','instep','opening'];
 function fieldVal(card, n) { const el = card.querySelector(`[name="${n}"]`); return el ? el.value.trim() : ''; }
 function hasContent(card) {
   return CONTENT_FIELDS.some(n => fieldVal(card, n))
@@ -1877,7 +1996,7 @@ function missingList(cards) {
   return cards.map(card => {
     const isPC = card.dataset.type === 'pc';
     const need = [['price','販売価格'], ['item_type','アイテム種別'],
-                  isPC ? ['waist','ウエスト'] : ['body_width','身幅']];
+                  ...(isPC ? [['waist','ウエスト']] : card.dataset.type === 'tc' ? [['body_width','身幅']] : [])];
     const miss = need.filter(([n]) => !fieldVal(card, n)).map(([, label]) => label);
     if (!(+fieldVal(card, 'photo_n') > 0)) miss.push('写真');
     return miss.length ? `${fieldVal(card, 'hinsban')}：${miss.join('・')}` : '';
@@ -2046,12 +2165,12 @@ async function phRemove(btn, i) {
 }
 
 // ===== 出品データの書き出し・読み込み（写真つきの1ファイル。店舗EC台帳の「新規登録」で読み込む） =====
-const TABS = ['tc', 'pc'];
+const TABS = ['tc', 'pc', 'ac', 'sh'];
 function storedItems(tab) {
   try { return JSON.parse(localStorage.getItem(LS_KEY + tab))?.items || []; } catch (e) { return []; }
 }
 function itemMissing(it, tab) {
-  const need = [['price', '販売価格'], ['item_type', 'アイテム種別'], tab === 'pc' ? ['waist', 'ウエスト'] : ['body_width', '身幅'],
+  const need = [['price', '販売価格'], ['item_type', 'アイテム種別'], ...(tab === 'pc' ? [['waist', 'ウエスト']] : tab === 'tc' ? [['body_width', '身幅']] : []),
                 ['base_title', '商品名'], ['base_desc', '商品説明']];
   const miss = need.filter(([n]) => !String(it[n] || '').trim()).map(([, l]) => l);
   if (!(+it.photo_n > 0)) miss.push('写真');
@@ -2068,13 +2187,8 @@ function catOf(tab, it) {
   const list = bcatList();
   const manual = list.find(x => String(x.id) === String(it.type_key || ''));
   if (manual) return manual;
-  const text = typeNorm(it.item_type || ''), kind = tab === 'pc' ? 'P' : 'S';
-  for (const r of TYPE_RULES) {
-    if (r.kind !== kind) continue;
-    if (r.tabs && !r.tabs.includes(tab)) continue;
-    if (new RegExp(r.pattern).test(text)) return list.find(x => x.id === (CATMAP[SHOP] || {})[r.type]) || null;
-  }
-  return null;
+  const id = (CATMAP[SHOP] || {})[typeIdOf(tab, it.item_type, it.item_kind)];
+  return list.find(x => x.id === id) || null;
 }
 async function exportBundle() {
   saveData();
@@ -2129,7 +2243,7 @@ async function importBundle(input) {
   try { b = JSON.parse(await file.text()); } catch (e) { alert('読み込めないファイルです'); return; }
   if (b.format !== 'bmemo-1' || !Array.isArray(b.items)) { alert('商品採寸メモの出品データではありません'); return; }
   if (b.shop !== SHOP) { alert(`このファイルは別の店用です（${b.shop === 'fuzz' ? 'fuzz city' : 'GROOVY'}）。${SHOP_NAME}の採寸メモでは読み込めません`); return; }
-  b.items.forEach(x => { if (x.tab !== 'pc') x.tab = 'tc'; });
+  b.items.forEach(x => { if (!TABS.includes(x.tab)) x.tab = 'tc'; });
   const tabs = [...new Set(b.items.map(x => x.tab))];
   if (!await askUser(`${b.items.length}件を読み込みます。\n同じタブに入力中のデータは、このファイルの内容に置き換わります。よろしいですか？`)) return;
   for (const tab of tabs) {
