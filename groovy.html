@@ -657,6 +657,11 @@ body.hide-titles .card-titles { display: none; }
 .ph-zone { border: 1px dashed var(--rule); border-radius: 6px; padding: 8px; min-height: 64px; }
 .ph-zone.drag { border-color: var(--accent); background: var(--accent-light); }
 .ph-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+/* 長押しで並べ替え */
+.ph { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.ph img { pointer-events: none; }
+.ph.moving { opacity: 0.3; outline: 2px dashed var(--accent); outline-offset: -2px; }
+.ph-ghost { position: fixed; z-index: 98; pointer-events: none; margin: 0; transform: scale(1.06); box-shadow: 0 10px 24px rgba(24,32,46,0.35); }
 .ph-empty { font-size: 12px; color: var(--ink-light); padding: 14px 4px; }
 .ph { position: relative; border: 1px solid var(--rule); border-radius: 4px; background: #fff; overflow: hidden; }
 .ph img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: contain; background: #fff; }
@@ -879,7 +884,7 @@ function buildCard(id) {
     <div class="card-photos">
       <input type="hidden" name="uid" value="${newUid()}">
       <input type="hidden" name="photo_n" value="0">
-      <div class="ph-head"><b>写真</b><small>BASEに載せる順に並べる（1枚目がメイン）。1500×1800・白背景・500KB以内に自動で変換</small>
+      <div class="ph-head"><b>写真</b><small>BASEに載せる順に並べる（1枚目がメイン）。写真を長押しして動かすと並べ替え。1500×1800・白背景・500KB以内に自動で変換</small>
         <button class="ph-add" type="button" onclick="this.nextElementSibling.click()">写真を選ぶ</button><input type="file" accept="image/*" multiple hidden onchange="phAdd(this)">
         <span class="ph-stat"></span></div>
       <div class="ph-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="phDrop(event,this)">
@@ -1750,17 +1755,31 @@ async function phDelete(uid) {
   } catch (e) {}
 }
 
-async function phConvert(file) {
+function toJpeg(canvas, q) { return new Promise(r => canvas.toBlob(r, 'image/jpeg', q)); }
+/* 回転し直せるように、元の画像を長辺2000pxにして持っておく */
+async function phSource(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  return toJpeg(c, 0.92);
+}
+/* rot：時計回りに90°を何回まわすか（0〜3） */
+async function phConvert(file, rot = 0) {
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const c = document.createElement('canvas'); c.width = PH_W; c.height = PH_H;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, PH_W, PH_H);
-  const k = Math.min(PH_W / bmp.width, PH_H / bmp.height), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const side = rot % 2 === 1, bw = side ? bmp.height : bmp.width, bh = side ? bmp.width : bmp.height;
+  const k = Math.min(PH_W / bw, PH_H / bh), w = bmp.width * k, h = bmp.height * k;
   x.imageSmoothingQuality = 'high';
-  x.drawImage(bmp, Math.round((PH_W - w) / 2), Math.round((PH_H - h) / 2), w, h);
+  x.translate(PH_W / 2, PH_H / 2); x.rotate(rot * Math.PI / 2);
+  x.drawImage(bmp, -w / 2, -h / 2, w, h);
   if (bmp.close) bmp.close();
   let b = null;
   for (let q = 0.92; q >= 0.4; q -= 0.06) {
-    b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    b = await toJpeg(c, q);
     if (b.size <= PH_MAX) break;
   }
   return b;
@@ -1772,8 +1791,8 @@ async function phRender(card) {
   const list = await phGet(fieldVal(card, 'uid'));
   box.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
   box.innerHTML = list.length ? list.map((p, i) =>
-    `<div class="ph"><img src="${URL.createObjectURL(p.blob)}" alt="" title="${escHtml(p.name || '')}"><span class="ph-n">${i + 1}</span>` +
-    `<div class="ph-b"><button type="button" title="前へ" onclick="phMove(this,${i},-1)">◀</button><button type="button" title="後ろへ" onclick="phMove(this,${i},1)">▶</button><button type="button" class="x" title="外す" onclick="phRemove(this,${i})">✕</button></div></div>`).join('')
+    `<div class="ph" data-i="${i}" onpointerdown="phPress(event,this)" oncontextmenu="return false"><img src="${URL.createObjectURL(p.blob)}" draggable="false" alt="" title="${escHtml(p.name || '')}"><span class="ph-n">${i + 1}</span>` +
+    `<div class="ph-b"><button type="button" title="右に90°回転" onclick="phRotate(this,${i})">↻ 回転</button><button type="button" class="x" title="外す" onclick="phRemove(this,${i})">✕</button></div></div>`).join('')
     : '<div class="ph-empty">写真がまだありません。「写真を選ぶ」か、ここに写真をドラッグしてください。</div>';
   const n = card.querySelector('[name="photo_n"]');
   if (n.value !== String(list.length)) { n.value = list.length; saveData(); }
@@ -1786,7 +1805,7 @@ async function phAddFiles(card, files) {
   for (let i = 0; i < files.length; i++) {
     if (list.length >= PH_LIMIT) { fail.push(files[i].name + '（1商品20枚まで）'); continue; }
     st.textContent = `変換中 ${i + 1} / ${files.length}`;
-    try { list.push({ name: files[i].name, blob: await phConvert(files[i]) }); } catch (e) { fail.push(files[i].name); }
+    try { const src = await phSource(files[i]); list.push({ name: files[i].name, src, rot: 0, blob: await phConvert(src) }); } catch (e) { fail.push(files[i].name); }
   }
   await phPut(uid, list);
   st.textContent = fail.length ? '追加できなかった写真：' + fail.join('、') : '';
@@ -1794,12 +1813,70 @@ async function phAddFiles(card, files) {
 }
 function phAdd(input) { const card = input.closest('.item-card'), fs = [...input.files]; input.value = ''; phAddFiles(card, fs); }
 function phDrop(e, zone) { e.preventDefault(); zone.classList.remove('drag'); phAddFiles(zone.closest('.item-card'), [...e.dataTransfer.files]); }
-async function phMove(btn, i, d) {
-  const card = btn.closest('.item-card'), uid = fieldVal(card, 'uid'), list = await phGet(uid), j = i + d;
-  if (j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
-  await phPut(uid, list); phRender(card);
+async function phRotate(btn, i) {
+  const card = btn.closest('.item-card'), uid = fieldVal(card, 'uid'), list = await phGet(uid), p = list[i];
+  if (!p || phRotate.busy) return;
+  phRotate.busy = true;
+  try {
+    if (!p.src) { p.src = p.blob; p.rot = 0; }   // 以前に追加した写真・読み込んだ写真は、今の画像を元にする
+    p.rot = ((p.rot || 0) + 1) % 4;
+    p.blob = await phConvert(p.src, p.rot);
+    await phPut(uid, list); await phRender(card); saveData();
+  } catch (e) { showToast('回転できませんでした'); }
+  phRotate.busy = false;
 }
+
+/* 長押し（0.35秒）でつかみ、指やカーソルを離した場所へ移す */
+let phDrag = null;
+function phPress(ev, el) {
+  if (phDrag || ev.button > 0 || ev.target.closest('button')) return;
+  const d = phDrag = { el, id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: false };
+  const end = async cancel => {
+    clearTimeout(d.timer); clearInterval(d.scroll);
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', stop);
+    phDrag = null;
+    if (!d.on) return;
+    d.ghost.remove(); d.el.classList.remove('moving');
+    const card = d.el.closest('.item-card'), uid = fieldVal(card, 'uid'), list = await phGet(uid);
+    const order = [...d.box.children].map(c => list[+c.dataset.i]);
+    if (!cancel && order.length === list.length && order.every(Boolean)) { await phPut(uid, order); saveData(); }
+    phRender(card);
+  };
+  const place = () => {
+    d.ghost.style.left = (d.x - d.dx) + 'px'; d.ghost.style.top = (d.y - d.dy) + 'px';
+    const hit = document.elementFromPoint(d.x, d.y), over = hit && hit.closest('.ph');
+    if (!over || over === d.el || over.parentNode !== d.box) return;
+    const after = [...d.box.children].indexOf(d.el) < [...d.box.children].indexOf(over);
+    d.box.insertBefore(d.el, after ? over.nextSibling : over);
+  };
+  const move = e => {
+    if (e.pointerId !== d.id) return;
+    // つかむ前に大きく動いたら、画面のスクロールとみなす
+    if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) { end(true); return; }
+    d.x = e.clientX; d.y = e.clientY;
+    if (d.on) { e.preventDefault(); place(); }
+  };
+  const up = e => { if (e.pointerId === d.id) end(false); };
+  const stop = e => { if (e.pointerId === d.id) end(true); };
+  d.timer = setTimeout(() => {
+    const r = el.getBoundingClientRect();
+    d.on = true; d.box = el.parentNode; d.dx = d.x - r.left; d.dy = d.y - r.top;
+    d.ghost = el.cloneNode(true); d.ghost.classList.add('ph-ghost'); d.ghost.style.width = r.width + 'px';
+    document.body.appendChild(d.ghost); el.classList.add('moving');
+    d.scroll = setInterval(() => {   // 画面の上下の端では自動でスクロール
+      const step = d.y < 140 ? -12 : d.y > window.innerHeight - 70 ? 12 : 0;
+      if (step) { window.scrollBy(0, step); place(); }
+    }, 16);
+    place();
+    if (navigator.vibrate) navigator.vibrate(15);
+  }, 350);
+  document.addEventListener('pointermove', move, { passive: false });
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', stop);
+}
+// つかんでいる間は、画面がいっしょに動かないようにする（iPad）
+document.addEventListener('touchmove', e => { if (phDrag && phDrag.on) e.preventDefault(); }, { passive: false });
+
 async function phRemove(btn, i) {
   const card = btn.closest('.item-card'), uid = fieldVal(card, 'uid'), list = await phGet(uid);
   list.splice(i, 1);
