@@ -663,6 +663,14 @@ body.hide-titles .card-titles { display: none; }
 .ph-b button:hover { background: var(--accent-light); color: var(--accent); }
 .ph-b button.x:hover { background: #FFEAEA; color: #C0392B; }
 @media (max-width: 960px) { .row-7 { grid-template-columns: 1fr 1fr; } }
+/* 入力欄の段組み（iPadでも、ブランドとアイテム名は横いっぱいに使う） */
+.fr { display: grid; gap: 10px; margin-bottom: 10px; }
+.fr-a { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fr-w { grid-template-columns: minmax(0, 1fr); }
+.fr-b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fr-c { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fr select, .fr input { width: 100%; }
+@media (max-width: 600px) { .fr-c { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -814,28 +822,31 @@ function buildCard(id) {
     </div>
     <div class="card-body">
       <div class="card-fields">
-        <!-- Row2: サイズ・生産国・年代・ブランド（狭）・アイテム種別①（広） -->
-        <div class="fields-grid row-2" style="margin-bottom:10px">
+        <!-- 1段目: サイズ・生産国・年代 / 2段目: ブランド（長め） / 3段目: アイテム名（長め） / 4段目: 柄・カラー・カテゴリー -->
+        <div class="fr fr-a">
           <div class="field"><div class="field-label">サイズ ${cb('size')}</div><input type="text" name="size" placeholder="${phSize}"></div>
           <div class="field"><div class="field-label">生産国 ${cb('origin')}</div><input type="text" name="origin" placeholder="USA製"></div>
           <div class="field"><div class="field-label">年代 ${cb('era')}</div><input type="text" name="era" placeholder="90's"></div>
-          <div class="field"><div class="field-label">ブランド ${cb('brand')}</div><div class="brand-wrap"><input type="text" name="brand" list="brand-list" autocomplete="off" placeholder="カーハート Carhartt"><select class="brand-pick" onchange="pickBrand(this)" title="一覧から選ぶ" aria-label="ブランドを一覧から選ぶ">${brandOptions()}</select></div></div>
-          <div class="field"><div class="field-label req">アイテム種別 ${cb('item_type')}</div><input type="text" name="item_type" placeholder="${ph1}"></div>
         </div>
-        <!-- Row3: カテゴリー・柄・カラー -->
-        <div class="fields-grid row-3">
-          <div class="field"><div class="field-label">カテゴリー<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（種別から自動判定。違うときだけ選ぶ）</span></div>
-            <select name="type_key">${typeOptions(isPC)}</select></div>
+        <div class="fr fr-w">
+          <div class="field"><div class="field-label">ブランド ${cb('brand')}</div><div class="brand-wrap"><input type="text" name="brand" list="brand-list" autocomplete="off" placeholder="カーハート Carhartt"><select class="brand-pick" onchange="pickBrand(this)" title="一覧から選ぶ" aria-label="ブランドを一覧から選ぶ">${brandOptions()}</select></div></div>
+        </div>
+        <div class="fr fr-w">
+          <div class="field"><div class="field-label req">アイテム名 ${cb('item_type')}</div><input type="text" name="item_type" placeholder="${ph1}"></div>
+        </div>
+        <div class="fr fr-b">
           <div class="field"><div class="field-label">柄 ${cb('pattern')}</div><input type="text" name="pattern" placeholder="プリント"></div>
           <div class="field"><div class="field-label">カラー ${cb('color')}</div><select name="color">${colorOptions()}</select></div>
         </div>
-        <div class="fields-grid row-5" style="margin-top:10px">
-          <div class="field"><div class="field-label">テイスト</div>
-            <select name="taste">${TASTE_LIST.map(t => `<option>${t}</option>`).join('')}</select></div>
+        <div class="fr fr-c">
+          <div class="field"><div class="field-label">カテゴリー<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（自動判定。違うときだけ選ぶ）</span></div>
+            <select name="type_key">${catOptions()}</select></div>
+          <div class="field"><div class="field-label">カテゴリー②<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（なくてOK。自動では入りません）</span></div>
+            <select name="type_key2">${catOptions('')}</select></div>
         </div>
         <div class="fields-grid row-7" style="margin-top:10px">
           <div class="field"><div class="field-label">素材 ${cb('material')}</div><input type="text" name="material" placeholder="コットン100%"></div>
-          <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><input type="text" name="staff" placeholder="身長166cm 普通体型"></div>
+          <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><div class="brand-wrap"><input type="text" name="staff" placeholder="メンズ身長180cm 普通体型"><select class="brand-pick" onchange="pickStaff(this)" title="よく使う着用スタッフから選ぶ" aria-label="着用スタッフを一覧から選ぶ">${staffOptions()}</select></div></div>
           ${SHOP === 'fuzz' ? `<div class="field"><div class="field-label">ヴィンテージ注意書き</div><div class="neko-wrap"><input type="checkbox" name="vintage_note" id="vn-${id}" checked><label class="neko-lbl" for="vn-${id}">入れる</label></div></div>` : '<div></div>'}
         </div>
         <div class="field" style="margin-top:10px"><div class="field-label">商品説明の一言<span class="field-hint">　空のままなら「年代・ブランド・種別になります。」を自動で入れる</span></div><textarea name="intro" rows="2" placeholder="例）90年代 エディーバウアーのハーフジップフリースになります。…"></textarea></div>
@@ -1219,12 +1230,45 @@ const TYPE_RULES  = [{"kind": "S", "type": "S30", "pattern": "スタジャン|�
 const TYPE_SUBS   = [{"type": "S01", "pattern": "ミュージック|バンド|ツアー|ロックt", "note": "半袖Tシャツ/ミュージックプリント"}, {"type": "S01", "pattern": "キャラクター|アニメ|イラスト|ディズニー|マーベル|スター・?ウォーズ", "note": "半袖Tシャツ/キャラクタープリント"}, {"type": "S01", "pattern": "無地", "note": "半袖Tシャツ/無地"}, {"type": "S13", "pattern": "長袖", "note": "ポロシャツ.ラガーシャツ/長袖"}, {"type": "S40", "pattern": "ニットベスト", "note": "ベスト/ニットベスト"}, {"type": "S01", "pattern": "ロゴ|文字", "note": "半袖Tシャツ：ヤフオク「文字、ロゴ」"}];
 const TASTE_LIST  = ["アメカジ", "トラッド", "ストリート", "キャラクター", "ミリタリー", "アウトドア", "スポーツ", "サーフ", "ミュージック", "アニメ", "カジュアル", "フォーマル", "アート"];
 
-// 商品種別の選択肢: グループごとに並べる（トップス→ボトムス）。先頭は「自動で判定する」
-function typeOptions(isPC) {
-  const list = TYPE_MASTER.filter(t => t.kind === (isPC ? 'P' : 'S'));
-  const groups = [...new Set(list.map(t => t.group))];
-  return '<option value="">自動で判定する</option>' +
-    groups.map(g => `<optgroup label="${g}">` + list.filter(t => t.group === g).map(t => `<option value="${t.id}">${t.label}</option>`).join('') + '</optgroup>').join('');
+// ===== BASEのカテゴリ（店ごと）。[カテゴリID, 表示名, 商品名の末尾の記号] =====
+const BCATS = {
+  fuzz: [
+    { g: "Men's", items: [
+      [4720101, "Men's > T-shirts > S/S T-shirts", 'T'], [4720102, "Men's > T-shirts > L/S T-shirts", 'T'],
+      [4720105, "Men's > Shirts & Polos > S/S Shirts & Polos", 'HS'], [4720106, "Men's > Shirts & Polos > L/S Shirts & Polos", 'NS'],
+      [4720109, "Men's > Sweatshirts & Hoodies", 'SW'], [4720115, "Men's > Knitwear & Cardigans", 'KT'],
+      [4720117, "Men's > Vests", 'JK'], [4720118, "Men's > Jackets & Outerwear", 'JK'], [4720119, "Men's > Bottoms", 'P'] ] },
+    { g: 'Footwear', items: [[6873740, 'Footwear > Dress Shoes', ''], [6873741, 'Footwear > Boots', ''], [6873743, 'Footwear > Sneakers', '']] },
+    { g: 'Accessories', items: [[6873688, 'Accessories > Jewelry', 'G'], [6873689, 'Accessories > Eyewear', 'G'], [6873690, 'Accessories > Headwear', 'G'],
+      [6873691, 'Accessories > Bags', 'G'], [6873693, 'Accessories > Others', 'G']] },
+    { g: "Women's", items: [
+      [4720121, "Women's > Shirts & Blouses > S/S Shirts & Blouses", 'L'], [4720122, "Women's > Shirts & Blouses > L/S Shirts & Blouses", 'L'],
+      [4720123, "Women's > Other Tops", 'L'], [4720125, "Women's > Dresses", 'L'], [4720126, "Women's > Skirts", 'L'],
+      [4720128, "Women's > Jackets & Outerwear", 'L'], [4720127, "Women's > Bottoms", 'L'] ] },
+  ],
+  groovy: [
+    { g: 'メンズ', items: [
+      [6974936, 'メンズ > Tシャツ > 半袖', 'T'], [6974937, 'メンズ > Tシャツ > 長袖', 'T'],
+      [6974964, 'メンズ > シャツ/ポロシャツ > 半袖', 'HS'], [6974966, 'メンズ > シャツ/ポロシャツ > 長袖', 'NS'],
+      [6974925, 'メンズ > スウェット/パーカー', 'SW'], [6974926, 'メンズ > セーター/カーディガン', 'KT'],
+      [6974928, 'メンズ > ベスト/ジレ', 'JKT'], [6974929, 'メンズ > ジャケット/アウター', 'JKT'], [1981445, 'メンズ > ボトムス', 'P'] ] },
+    { g: '靴', items: [[1981441, '靴 > ブーツ', ''], [1981442, '靴 > シューズ', ''], [1981443, '靴 > スニーカー', '']] },
+    { g: 'その他', items: [[1981438, 'レディース/ユース', ''], [1981439, '小物/アクセサリー', 'G']] },
+  ],
+};
+// 種別（自動判定の結果）→ カテゴリID。台帳アプリ側の対応表と同じ
+const CATMAP = {
+  fuzz: { S01:4720101,S02:4720102,S03:4720101,S10:4720106,S11:4720105,S12:4720105,S13:4720105,S20:4720109,S21:4720109,S22:4720115,
+          S30:4720118,S31:4720118,S32:4720118,S33:4720118,S34:4720118,S35:4720118,S36:4720118,S37:4720118,S40:4720117,
+          P01:4720119,P02:4720119,P03:4720119,P04:4720119,P05:4720119 },
+  groovy: { S01:6974936,S02:6974937,S03:6974936,S10:6974966,S11:6974964,S12:6974964,S13:6974964,S20:6974925,S21:6974925,S22:6974926,
+          S30:6974929,S31:6974929,S32:6974929,S33:6974929,S34:6974929,S35:6974929,S36:6974929,S37:6974929,S40:6974928,
+          P01:1981445,P02:1981445,P03:1981445,P04:1981445,P05:1981445 },
+};
+function bcatList() { return BCATS[SHOP].flatMap(g => g.items.map(([id, label, code]) => ({ id, label, code, group: g.g }))); }
+function catOptions(first) {
+  return `<option value="">${first === undefined ? '自動で判定する' : first || '（なし）'}</option>` +
+    BCATS[SHOP].map(g => `<optgroup label="${g.g}">` + g.items.map(([id, label]) => `<option value="${id}">${label}</option>`).join('') + '</optgroup>').join('');
 }
 function typeNorm(s) { return (s || '').normalize('NFKC').toLowerCase(); }
 // アイテム種別の文字と、タブ（品番の頭文字）から種別を判定する。判定ルールは「判定ルール.json」と共通
@@ -1239,21 +1283,28 @@ function predictType(card) {
   }
   return '';
 }
-function effectiveType(card) {
+function autoCat(card) {
+  const typeId = predictType(card);
+  const id = (CATMAP[SHOP] || {})[typeId];
+  return { typeId, cat: bcatList().find(x => x.id === id) || null };
+}
+// 選んだカテゴリ（なければ自動判定）と、商品名の末尾の記号
+function effCat(card) {
   const e = card.querySelector('[name="type_key"]');
-  return { id: (e && e.value) || predictType(card), manual: !!(e && e.value) };
+  const manual = bcatList().find(x => String(x.id) === (e && e.value));
+  if (manual) return { cat: manual, code: manual.code, manual: true, typeId: '' };
+  const a = autoCat(card);
+  return { cat: a.cat, code: a.cat ? catCode(a.typeId) : '', manual: false, typeId: a.typeId };
 }
 function typeNote(card) {
   const e = card.querySelector('[name="type_key"]');
   if (!e) return '';
-  const auto = predictType(card), manual = e.value;
-  // 選択肢の先頭を「自動で判定する（判定：◯◯）」に更新
-  const lbl = id => (TYPE_MASTER.find(t => t.id === id) || {}).label || '';
-  if (e.options[0]) e.options[0].textContent = auto ? `自動で判定する（判定：${lbl(auto)}）` : '自動で判定する（まだ判定できません）';
-  const id = manual || auto;
-  if (!id) return '<div class="tt-warn">商品種別を判定できません。アイテム種別を入力するか、カテゴリーを選んでください。</div>';
-  const sub = TYPE_SUBS.find(x => x.type === id && new RegExp(x.pattern).test(typeNorm([...['item_type','pattern'].map(n => (card.querySelector(`[name="${n}"]`) || {}).value)].join(' '))));
-  return `<div class="tt-type">カテゴリー：<b>${lbl(id)}</b>（${manual ? '手動で選択' : '自動判定'}）${manual && auto && manual !== auto ? `　※自動判定は「${lbl(auto)}」` : ''}${sub ? `　細分類：${sub.note}` : ''}　→ 商品名の末尾の記号（【26AWJK】など）に使います</div>`;
+  const a = autoCat(card);
+  if (e.options[0]) e.options[0].textContent = a.cat ? `自動で判定する（判定：${a.cat.label}）` : '自動で判定する（まだ判定できません）';
+  const c = effCat(card);
+  if (!c.cat) return '<div class="tt-warn">カテゴリーを判定できません。アイテム名を入力するか、カテゴリーを選んでください。</div>';
+  const sub = c.typeId && TYPE_SUBS.find(x => x.type === c.typeId && new RegExp(x.pattern).test(typeNorm(['item_type','pattern'].map(n => (card.querySelector(`[name="${n}"]`) || {}).value).join(' '))));
+  return `<div class="tt-type">カテゴリー：<b>${c.cat.label}</b>（${c.manual ? '手動で選択' : '自動判定'}）${sub ? `　細分類：${sub.note}` : ''}　→ 商品名の末尾の記号（${c.code ? '【26AW' + c.code + '】' : 'なし'}）</div>`;
 }
 
 // ===== v3b: 状態文の自動生成 =====
@@ -1387,7 +1438,7 @@ function buildTitle(card) {
   const color = g('color').replace(/系$/, '');
   let t = [era, g('origin'), bp.en, g('item_type'), g('pattern'), color, sz ? 'メンズ' + sz : '',
            bp.jp, '古着', era ? 'ヴィンテージ' : '', g('hinsban')].filter(Boolean).join(' ');
-  const season = (document.getElementById('meta-season').value || '').trim(), cc = catCode(effectiveType(card).id);
+  const season = (document.getElementById('meta-season').value || '').trim(), cc = effCat(card).code;
   if (season && cc) t += ` 【${season}${cc}】`;
   return t;
 }
@@ -1518,6 +1569,18 @@ const BRAND_LIST = {"top": ["ラルフローレン Ralph Lauren", "リーバイ�
 function brandOptions() {
   const group = (label, list) => `<optgroup label="${label}">` + list.map(b => `<option>${escHtml(b)}</option>`).join('') + '</optgroup>';
   return '<option value="">一覧</option>' + group('よく出品する', BRAND_LIST.top) + group('すべて（五十音順）', BRAND_LIST.all);
+}
+// 着用スタッフ：これまでの商品説明で多かったもの（店ごとに5つ）。一覧から選ぶと入力欄に入る。違う人は直接入力
+const STAFF_OPTS = {
+  fuzz: ['メンズ身長180cm 普通体型', 'メンズ身長175cm 普通体型', 'メンズ身長170cm 普通体型', 'メンズ身長173cm 普通体型', 'メンズ身長166cm 普通体型'],
+  groovy: ['173cm 普通体型', '180cm 普通体型', '166cm 普通体型', '175cm 普通体型', '170cm 普通体型'],
+};
+function staffOptions() { return '<option value="">一覧</option>' + STAFF_OPTS[SHOP].map(s => `<option>${s}</option>`).join(''); }
+function pickStaff(sel) {
+  const inp = sel.previousElementSibling;
+  if (sel.value) { inp.value = sel.value; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  sel.value = '';
+  saveData();
 }
 function pickBrand(sel) {
   if (sel.value) sel.previousElementSibling.value = sel.value;
@@ -1771,6 +1834,19 @@ function itemMissing(it, tab) {
 }
 const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 
+// 保存済みの商品（画面に出ていないタブも含む）から、カテゴリを決める。手動で選んでいればそれを使う
+function catOf(tab, it) {
+  const list = bcatList();
+  const manual = list.find(x => String(x.id) === String(it.type_key || ''));
+  if (manual) return manual;
+  const text = typeNorm(it.item_type || ''), kind = tab === 'pc' ? 'P' : 'S';
+  for (const r of TYPE_RULES) {
+    if (r.kind !== kind) continue;
+    if (r.tabs && !r.tabs.includes(tab)) continue;
+    if (new RegExp(r.pattern).test(text)) return list.find(x => x.id === (CATMAP[SHOP] || {})[r.type]) || null;
+  }
+  return null;
+}
 async function exportBundle() {
   saveData();
   const all = [];
@@ -1790,7 +1866,8 @@ async function exportBundle() {
   for (const { tab, it } of targets) {
     const ph = await phGet(it.uid), photos = [];
     for (const p of ph) photos.push(await blobToDataUrl(p.blob));
-    items.push({ tab, code: String(it.hinsban).trim(), name: it.base_title.trim(), detail: it.base_desc, price: Number(it.price), stock: Number(it.stock), photos, fields: it });
+    items.push({ tab, code: String(it.hinsban).trim(), name: it.base_title.trim(), detail: it.base_desc, price: Number(it.price), stock: Number(it.stock), catId: (catOf(tab, it) || {}).id || 0, catName: (catOf(tab, it) || {}).label || '',
+      ...(() => { const c1 = (catOf(tab, it) || {}).id, c2 = bcatList().find(x => String(x.id) === String(it.type_key2 || '')); return c2 && c2.id !== c1 ? { catId2: c2.id, catName2: c2.label } : {}; })(), photos, fields: it });
   }
   const bundle = { format: 'bmemo-1', shop: SHOP, season: document.getElementById('meta-season').value.trim(), exported: new Date().toISOString(), items };
   const d = new Date(), z = n => String(n).padStart(2, '0');
