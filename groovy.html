@@ -849,7 +849,7 @@ function buildCard(id) {
           <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><div class="brand-wrap"><input type="text" name="staff" placeholder="メンズ身長180cm 普通体型"><select class="brand-pick" onchange="pickStaff(this)" title="よく使う着用スタッフから選ぶ" aria-label="着用スタッフを一覧から選ぶ">${staffOptions()}</select></div></div>
           ${SHOP === 'fuzz' ? `<div class="field"><div class="field-label">ヴィンテージ注意書き</div><div class="neko-wrap"><input type="checkbox" name="vintage_note" id="vn-${id}" checked><label class="neko-lbl" for="vn-${id}">入れる</label></div></div>` : '<div></div>'}
         </div>
-        <div class="field" style="margin-top:10px"><div class="field-label">商品説明の一言<span class="field-hint">　空のままなら「年代・ブランド・種別になります。」を自動で入れる</span></div><textarea name="intro" rows="2" placeholder="例）90年代 エディーバウアーのハーフジップフリースになります。…"></textarea></div>
+        <div class="field" style="margin-top:10px"><div class="field-label">商品説明の一言<span class="field-hint">　「年代・ブランド・種別になります。」は自動で入る。ここに書いた文は、その次の行に入る</span></div><textarea name="intro" rows="2" placeholder="例）肉厚で暖かく、普段使いしやすい一着です。"></textarea></div>
         ${rowPants}
       </div>
       <div class="card-damage">
@@ -1473,7 +1473,7 @@ function buildDesc(card) {
   const ml = measureLines(card).filter(([, v]) => v !== null).map(([l, v]) => `${l}：${v}`).join('\n');
   const cond = g('condition_text'), state = g('rank') === 'S' ? cond : 'used品。' + cond;
   const vint = SHOP === 'fuzz' && card.querySelector('[name="vintage_note"]')?.checked ? DESC_VINTAGE + '\n' : '';
-  return `(商品説明) ${g('intro') || autoIntro(card)}\n\n\n(サイズ)\n着用スタッフ：${g('staff')}\n表記サイズ：${sz ? 'メンズ' + sz : ''}\n` +
+  return `(商品説明) ${[autoIntro(card), g('intro')].filter(Boolean).join('\n')}\n\n\n(サイズ)\n着用スタッフ：${g('staff')}\n表記サイズ：${sz ? 'メンズ' + sz : ''}\n` +
     `実寸値（※必ず実寸値を参考にしてください。）\n${ml}\n*採寸は平置きにて計測しております。\n*手作業になりますので若干の誤差はご了承下さい。\n\n` +
     `(カラー)：${g('color').replace(/系$/, '')}\n\n(素材)：${g('material')}\n\n(生産国)：${originJa(g('origin'))}\n\n(商品状態)：${state}\n\n` +
     `${DESC_NOTES}\n${vint}*以上ご理解の上、ご購入いただけると幸いです。\n\n${SHOP_FOOT}`;
