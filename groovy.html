@@ -818,6 +818,9 @@ input[type="number"], input[name="hinsban"] { font-family: var(--font-code); fon
 .row-goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .goods-none { grid-column: 1 / -1; font-size: 12px; color: var(--ink-light); }
 @media (max-width: 420px) { .tabs .tab-btn { padding-left: 10px; padding-right: 10px; } }
+/* 品番の行がカードの一番上、その下に写真 */
+.item-card .card-header { border-top: 0; }
+.item-card .card-photos { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -941,24 +944,11 @@ function buildCard(id) {
   const rowGoods = !isGoods ? '' : `
         <div class="sec-label">採寸<small>種類に合わせた欄が出る。測らない欄は空のままでよい</small></div>
         <div class="fields-grid row-goods">${GOODS_FIELDS[currentType].map(gf).join('')}<div class="goods-none">この種類は採寸欄がありません（サイズ欄に号数を入力）</div></div>`;
-  const kindRow = !isGoods ? '' : `
-        <div class="fr fr-b">
-          <div class="field"><div class="field-label">種類</div><select name="item_kind"><option value="">アイテム名から自動で判定</option>${KINDS[currentType].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
-          <div class="field"><div class="field-label">商品状態</div><select name="cond_state"><option value="">自動（used品／カレンシルバーは新品）</option><option>used品。</option><option>新品</option><option>デッドストック(未使用)品。</option></select></div>
-        </div>`;
+  const condField = !isGoods ? '' : `
+          <div class="field"><div class="field-label">商品状態</div><select name="cond_state" onchange="this.nextElementSibling.value='1'"><option value="used品。">used品</option><option value="デッドストック/未使用品。">デッドストック/未使用品</option></select><input type="hidden" name="cond_touched" value="0"></div>`;
 
   return `
   <div class="item-card" data-id="${id}" data-type="${currentType}">
-    <div class="card-photos">
-      <input type="hidden" name="uid" value="${newUid()}">
-      <input type="hidden" name="photo_n" value="0">
-      <div class="ph-head"><b>写真</b><small>BASEに載せる順に並べる（1枚目がメイン）。写真を長押しして動かすと並べ替え。1500×1800・白背景・500KB以内に自動で変換</small>
-        <button class="ph-add" type="button" onclick="this.nextElementSibling.click()">写真を選ぶ</button><input type="file" accept="image/*" multiple hidden onchange="phAdd(this)">
-        <span class="ph-stat"></span></div>
-      <div class="ph-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="phDrop(event,this)">
-        <div class="ph-list"></div>
-      </div>
-    </div>
     <div class="card-header">
       <span class="card-num">${id}</span>
       <!-- Row1: 品番・ネコポス・ランク・価格 -->
@@ -980,6 +970,16 @@ function buildCard(id) {
         </div>
       </div>
     </div>
+    <div class="card-photos">
+      <input type="hidden" name="uid" value="${newUid()}">
+      <input type="hidden" name="photo_n" value="0">
+      <div class="ph-head"><b>写真</b><small>BASEに載せる順に並べる（1枚目がメイン）。写真を長押しして動かすと並べ替え。1500×1800・白背景・500KB以内に自動で変換</small>
+        <button class="ph-add" type="button" onclick="this.nextElementSibling.click()">写真を選ぶ</button><input type="file" accept="image/*" multiple hidden onchange="phAdd(this)">
+        <span class="ph-stat"></span></div>
+      <div class="ph-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="phDrop(event,this)">
+        <div class="ph-list"></div>
+      </div>
+    </div>
     <div class="card-body">
       <div class="card-fields">
         <!-- 1段目: サイズ・生産国・年代 / 2段目: ブランド（長め） / 3段目: アイテム名（長め） / 4段目: 商品名 / 5段目: 柄・カラー / 6段目: カテゴリー -->
@@ -994,7 +994,6 @@ function buildCard(id) {
         <div class="fr fr-w">
           <div class="field"><div class="field-label req">アイテム名 ${cb('item_type')}</div><input type="text" name="item_type" placeholder="${ph1}"></div>
         </div>
-        ${kindRow}
         <div class="tt-cond tt-inline">
           <div class="tt-head">商品名<small>入力から自動で作る。直接直した場合はその内容を優先（「自動」で作り直し）</small></div>
           <div class="cond-row">
@@ -1005,8 +1004,8 @@ function buildCard(id) {
           <input type="hidden" name="title_edited" value="0">
         </div>
         <div class="fr fr-b">
-          <div class="field"><div class="field-label">柄 ${cb('pattern')}</div><input type="text" name="pattern" placeholder="プリント"></div>
           <div class="field"><div class="field-label">カラー ${cb('color')}</div><input type="text" name="color" placeholder="ブラック"></div>
+          <div class="field"><div class="field-label">素材 ${cb('material')}</div><input type="text" name="material" placeholder="コットン100%"></div>
         </div>
         <div class="fr fr-c">
           <div class="field"><div class="field-label">カテゴリー<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（自動判定。違うときだけ選ぶ）</span></div>
@@ -1014,9 +1013,8 @@ function buildCard(id) {
           <div class="field"><div class="field-label">カテゴリー②<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（なくてOK。自動では入りません）</span></div>
             <select name="type_key2">${catOptions('')}</select></div>
         </div>
-        <div class="fields-grid row-7" style="margin-top:10px">
-          <div class="field"><div class="field-label">素材 ${cb('material')}</div><input type="text" name="material" placeholder="コットン100%"></div>
-          <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><div class="brand-wrap"><input type="text" name="staff" placeholder="メンズ身長180cm 普通体型"><select class="brand-pick" onchange="pickStaff(this)" title="よく使う着用スタッフから選ぶ" aria-label="着用スタッフを一覧から選ぶ">${staffOptions()}</select></div></div>
+        <div class="fr ${isGoods ? 'fr-b' : 'fr-w'}">
+          <div class="field"><div class="field-label">着用スタッフ ${cb('staff')}</div><div class="brand-wrap"><input type="text" name="staff" placeholder="メンズ身長180cm 普通体型"><select class="brand-pick" onchange="pickStaff(this)" title="よく使う着用スタッフから選ぶ" aria-label="着用スタッフを一覧から選ぶ">${staffOptions()}</select></div></div>${condField}
         </div>
         ${isGoods ? rowGoods : rowPants}
       </div>
@@ -1407,8 +1405,8 @@ const TASTE_LIST  = ["アメカジ", "トラッド", "ストリート", "キャ�
 
 // ===== 小物・靴の種類と採寸項目 =====
 const KINDS = {
-  ac: [['R01', 'リング'], ['R02', 'バングル・ブレスレット'], ['R03', 'ネックレス'], ['R04', 'サングラス・メガネ'], ['R05', 'キャップ・帽子'], ['R06', 'バッグ'], ['R09', 'その他の小物']],
-  sh: [['F01', 'シューズ（革靴など）'], ['F02', 'ブーツ'], ['F03', 'スニーカー']],
+  ac: ['R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R09'],   // リング・バングル・ネックレス・眼鏡・帽子・バッグ・その他
+  sh: ['F01', 'F02', 'F03'],   // 革靴・ブーツ・スニーカー
 };
 const SHOE_KINDS = ['F01', 'F02', 'F03'];
 const GOODS_FIELDS = {
@@ -1447,12 +1445,15 @@ const GOODS_RULES = {
        ['F01', '革靴|レザーシューズ|ローファー|モカシン|shoes?\\b|loafer|oxford|derby|wing\\s*tip|straight\\s*tip|moccasin']],
 };
 // 種別の判定（画面の商品にも、保存した商品にも使う）
-function typeIdOf(tab, itemType, kind) {
+function typeIdOf(tab, itemType, catId) {
   const text = typeNorm(itemType || '');
   if (tab === 'ac' || tab === 'sh') {
-    if (kind) return kind;
-    const hit = GOODS_RULES[tab].find(([, p]) => new RegExp(p).test(text));
-    return hit ? hit[0] : (tab === 'ac' && SHOP === 'groovy' ? 'R09' : '');   // GROOVYの小物はカテゴリーが1つ
+    const hit = (GOODS_RULES[tab].find(([, p]) => new RegExp(p).test(text)) || [])[0] || '';
+    // 手で選んだカテゴリーがアイテム名と合わないときは、カテゴリーに合わせる
+    const inCat = Object.keys(CATMAP[SHOP]).filter(k => KINDS[tab].includes(k) && String(CATMAP[SHOP][k]) === String(catId || ''));
+    if (inCat.length && inCat.length <= 3 && !inCat.includes(hit)) return inCat[0];
+    if (hit) return hit;
+    return tab === 'ac' && text ? 'R09' : '';   // 名前で分からない小物は「その他」
   }
   if (tab === 'pc') {   // ボトムスはカテゴリーが1つなので、必ず決める（記号のためにショーツだけ分ける）
     if (/ハーフパンツ|ショーツ|ショートパンツ|バミューダ|shorts\b|short\s*pants|bermuda/.test(text)) return 'P03';
@@ -1508,7 +1509,7 @@ function catOptions(first) {
 function typeNorm(s) { return (s || '').normalize('NFKC').toLowerCase(); }
 // アイテム種別の文字と、タブ（品番の頭文字）から種別を判定する。判定ルールは「判定ルール.json」と共通
 function predictType(card) {
-  return typeIdOf(card.dataset.type, fieldVal(card, 'item_type'), fieldVal(card, 'item_kind'));
+  return typeIdOf(card.dataset.type, fieldVal(card, 'item_type'), fieldVal(card, 'type_key'));
 }
 function autoCat(card) {
   const typeId = predictType(card);
@@ -1530,7 +1531,7 @@ function typeNote(card) {
   if (e.options[0]) e.options[0].textContent = a.cat ? `自動で判定する（判定：${a.cat.label}）` : '自動で判定する（まだ判定できません）';
   const c = effCat(card);
   if (!c.cat) return '<div class="tt-warn">カテゴリーを判定できません。アイテム名を入力するか、カテゴリーを選んでください。</div>';
-  const sub = c.typeId && TYPE_SUBS.find(x => x.type === c.typeId && new RegExp(x.pattern).test(typeNorm(['item_type','pattern'].map(n => (card.querySelector(`[name="${n}"]`) || {}).value).join(' '))));
+  const sub = c.typeId && TYPE_SUBS.find(x => x.type === c.typeId && new RegExp(x.pattern).test(typeNorm(['item_type'].map(n => (card.querySelector(`[name="${n}"]`) || {}).value).join(' '))));
   return `<div class="tt-type">カテゴリー：<b>${c.cat.label}</b>（${c.manual ? '手動で選択' : '自動判定'}）${sub ? `　細分類：${sub.note}` : ''}　→ 商品名の末尾の記号（${c.code ? '【26AW' + c.code + '】' : 'なし'}）</div>`;
 }
 
@@ -1713,8 +1714,8 @@ function buildDesc(card) {
   const sz = sizeStr(card);
   const ml = measureLines(card).filter(([, v]) => v !== null).map(([l, v]) => `${l}：${v}`).join('\n');
   const cond = DAMAGE_FEATURE ? g('condition_text') : '';
-  const state = goods ? (g('cond_state') || (karen ? '新品' : 'used品。')) : 'used品。' + cond;
-  const vint = SHOP === 'fuzz' && state !== '新品' && card.querySelector('[name="vintage_note"]')?.checked ? DESC_VINTAGE + '\n' : '';
+  const state = goods ? (g('cond_state') || 'used品。') : 'used品。' + cond;
+  const vint = SHOP === 'fuzz' && !karen && card.querySelector('[name="vintage_note"]')?.checked ? DESC_VINTAGE + '\n' : '';
   const staff = g('staff') && !['R01', 'R02', 'R03'].includes(kind) ? '着用スタッフ：' + g('staff') + '\n' : '';
   const note = '*採寸は平置きにて計測しております。\n*手作業になりますので若干の誤差はご了承下さい。';
   const real = `実寸値（※必ず実寸値を参考にしてください。）\n${ml}`;
@@ -1791,16 +1792,17 @@ function measureText(card) { return measureLines(card).filter(([, v]) => v !== n
 function syncKind(card) {
   const tab = card.dataset.type;
   if (tab !== 'ac' && tab !== 'sh') return;
-  const kind = predictType(card), sel = card.querySelector('[name="item_kind"]');
-  const label = (KINDS[tab].find(k => k[0] === kind) || [])[1];
-  if (sel) sel.options[0].textContent = !sel.value && label ? `自動で判定（${label}）` : 'アイテム名から自動で判定';
+  const kind = predictType(card);
+  // 商品状態：触っていなければ used品（カレンシルバーのリングは新品なので未使用品）
+  const cond = card.querySelector('[name="cond_state"]');
+  if (cond && (card.querySelector('[name="cond_touched"]').value !== '1' || !cond.value)) cond.selectedIndex = isKarenRing(card) ? 1 : 0;
   // 種類がまだ分からないときは、靴は靴の欄、小物は欄を出さない
   const shown = kind || (tab === 'sh' ? 'F01' : '');
   card.querySelectorAll('.row-goods .field').forEach(f => { f.hidden = !f.dataset.k.split(' ').includes(shown); });
   const none = card.querySelector('.goods-none');
   if (none) {
     none.hidden = !!card.querySelector('.row-goods .field:not([hidden])');
-    none.textContent = kind === 'R01' ? 'リングは採寸欄がありません（サイズ欄に号数を入力）' : 'アイテム名を入力するか、種類を選ぶと採寸欄が出ます';
+    none.textContent = kind === 'R01' ? 'リングは採寸欄がありません（サイズ欄に号数を入力）' : 'アイテム名を入力すると、種類に合った採寸欄が出ます';
   }
 }
 function updateTitles(card) {
@@ -1990,9 +1992,9 @@ function loadData() {
 
 // ===== CSV出力 =====
 // 品番が自動採番されただけのカードは「未入力」とみなす
-const CONTENT_FIELDS = ['material','staff','intro','rank','price','size','origin','era','brand','item_type','pattern','color','damage',
+const CONTENT_FIELDS = ['material','staff','intro','rank','price','size','origin','era','brand','item_type','color','damage',
                         'shoulder','body_width','length','sleeve','yuki','waist','rise','inseam','thigh','hem','total_length',
-                        'item_kind','inner','neck_len','lens_w','bridge','frame_w','frame_max','lens_h','temple','brim','head','cap_depth','bag_h','bag_w','bag_d','strap','long_side','short_side',
+                        'inner','neck_len','lens_w','bridge','frame_w','frame_max','lens_h','temple','brim','head','cap_depth','bag_h','bag_w','bag_d','strap','long_side','short_side',
                         'sole_len','sole_w','instep','opening'];
 function fieldVal(card, n) { const el = card.querySelector(`[name="${n}"]`); return el ? el.value.trim() : ''; }
 function hasContent(card) {
@@ -2195,7 +2197,7 @@ function catOf(tab, it) {
   const list = bcatList();
   const manual = list.find(x => String(x.id) === String(it.type_key || ''));
   if (manual) return manual;
-  const id = (CATMAP[SHOP] || {})[typeIdOf(tab, it.item_type, it.item_kind)];
+  const id = (CATMAP[SHOP] || {})[typeIdOf(tab, it.item_type, it.type_key)];
   return list.find(x => x.id === id) || null;
 }
 async function exportBundle() {
