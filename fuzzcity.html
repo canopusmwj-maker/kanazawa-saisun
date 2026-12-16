@@ -251,10 +251,10 @@ select { cursor: pointer; }
 }
 /* Row1: 品番・ネコポス・ランク・価格 */
 .row-1 { grid-template-columns: 200px 130px 1fr 170px; }
-/* Row2: サイズ・生産国・年代・ブランド（狭）・アイテム種別①（広） */
+/* Row2: サイズ・生産国・年代・ブランド（狭）・アイテム種別（広） */
 .row-2 { grid-template-columns: 80px 80px 80px 0.7fr 2fr; }
-/* Row3: アイテム種別②（①同幅）・検索ワード①②・柄・カラー */
-.row-3 { grid-template-columns: 2fr 1.6fr 1.6fr 0.9fr 0.9fr; }
+/* Row3: カテゴリー・柄・カラー */
+.row-3 { grid-template-columns: 1.6fr 1fr 1fr; }
 /* Row4パンツ: 股上・股下 */
 .row-4p { grid-template-columns: 90px 90px; }
 
@@ -734,8 +734,8 @@ const SVG_DATA = {
   },
   jc: {
     label:'ジャケット', prefix:['jc','hjc'],
-    front:`<svg viewBox="0 0 64 88" width="70" height="96"><path class="g-fill" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 L32,34 Z"/><path class="g-stroke" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 L32,34 L22,6"/><path class="g-detail" d="M22,6 Q32,12 42,6"/><path class="g-detail" d="M22,6 L14,26 L24,40 L32,34 M42,6 L50,26 L40,40 L32,34"/><path class="g-detail" d="M32,34 L32,86"/><path class="g-detail" d="M16,58 L22,58 M16,64 L22,64"/></svg>`,
-    back: `<svg viewBox="0 0 64 88" width="70" height="96"><path class="g-fill" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 Q32,11 22,6Z"/><path class="g-stroke" d="M22,6 L8,11 L0,28 L0,50 L14,44 L14,86 L50,86 L50,44 L64,50 L64,28 L56,11 L42,6 Q32,11 22,6Z"/><path class="g-detail" d="M32,6 L32,86"/><path class="g-detail" d="M14,50 Q20,60 14,70 M50,50 Q44,60 50,70"/></svg>`,
+    front:`<svg viewBox="0 0 64 88" width="70" height="96"><path class="g-fill" d="M22,6 L8,11 L3,32 L0,77 L12,79 L14,48 L14,86 L50,86 L50,48 L52,79 L64,77 L61,32 L56,11 L42,6 L32,34 Z"/><path class="g-stroke" d="M22,6 L8,11 L3,32 L0,77 L12,79 L14,48 L14,86 L50,86 L50,48 L52,79 L64,77 L61,32 L56,11 L42,6 L32,34 Z L22,6"/><path class="g-detail" d="M22,6 Q32,12 42,6"/><path class="g-detail" d="M22,6 L14,26 L24,40 L32,34 M42,6 L50,26 L40,40 L32,34"/><path class="g-detail" d="M32,34 L32,86"/><path class="g-detail" d="M16,58 L22,58 M16,64 L22,64"/><path class="g-detail" d="M0.8,70 L12.4,72 M63.2,70 L51.6,72"/></svg>`,
+    back: `<svg viewBox="0 0 64 88" width="70" height="96"><path class="g-fill" d="M22,6 L8,11 L3,32 L0,77 L12,79 L14,48 L14,86 L50,86 L50,48 L52,79 L64,77 L61,32 L56,11 L42,6 Q32,11 22,6 Z"/><path class="g-stroke" d="M22,6 L8,11 L3,32 L0,77 L12,79 L14,48 L14,86 L50,86 L50,48 L52,79 L64,77 L61,32 L56,11 L42,6 Q32,11 22,6 Z"/><path class="g-detail" d="M32,6 L32,86"/><path class="g-detail" d="M0.8,70 L12.4,72 M63.2,70 L51.6,72"/></svg>`
   },
   pc: {
     label:'パンツ', prefix:['pc','hpc'],
@@ -767,7 +767,6 @@ function buildCard(id) {
   const cfg  = SVG_DATA[currentType];
   const isPC = (currentType === 'pc');
   const ph1  = isPC ? 'デニムパンツ / ハーフパンツ 等' : 'CLASSIC FIT 長袖ボタンダウンシャツ 等';
-  const ph2  = isPC ? 'ジーンズ / ストレート 等' : 'BDシャツ / プリントTシャツ 等';
   const phSize = isPC ? 'W44/L32' : 'XL';
   const mf = (name, label, ph) => `<div class="field"><div class="field-label">${label}</div><input type="number" step="0.5" min="0" inputmode="decimal" name="${name}" placeholder="${ph}"></div>`;
   const rowPants = `
@@ -821,19 +820,16 @@ function buildCard(id) {
           <div class="field"><div class="field-label">生産国 ${cb('origin')}</div><input type="text" name="origin" placeholder="USA製"></div>
           <div class="field"><div class="field-label">年代 ${cb('era')}</div><input type="text" name="era" placeholder="90's"></div>
           <div class="field"><div class="field-label">ブランド ${cb('brand')}</div><div class="brand-wrap"><input type="text" name="brand" list="brand-list" autocomplete="off" placeholder="カーハート Carhartt"><select class="brand-pick" onchange="pickBrand(this)" title="一覧から選ぶ" aria-label="ブランドを一覧から選ぶ">${brandOptions()}</select></div></div>
-          <div class="field"><div class="field-label req">アイテム種別① ${cb('item_type')}</div><input type="text" name="item_type" placeholder="${ph1}"></div>
+          <div class="field"><div class="field-label req">アイテム種別 ${cb('item_type')}</div><input type="text" name="item_type" placeholder="${ph1}"></div>
         </div>
-        <!-- Row3: アイテム種別②（①同幅）・検索ワード①②・柄・カラー -->
+        <!-- Row3: カテゴリー・柄・カラー -->
         <div class="fields-grid row-3">
-          <div class="field"><div class="field-label">アイテム種別② ${cb('item_type2')}</div><input type="text" name="item_type2" placeholder="${ph2}"></div>
-          <div class="field"><div class="field-label">検索ワード① ${cb('keywords1')}</div><input type="text" name="keywords1" placeholder="自由入力"></div>
-          <div class="field"><div class="field-label">検索ワード② ${cb('keywords2')}</div><input type="text" name="keywords2" placeholder="自由入力"></div>
+          <div class="field"><div class="field-label">カテゴリー<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（種別から自動判定。違うときだけ選ぶ）</span></div>
+            <select name="type_key">${typeOptions(isPC)}</select></div>
           <div class="field"><div class="field-label">柄 ${cb('pattern')}</div><input type="text" name="pattern" placeholder="プリント"></div>
           <div class="field"><div class="field-label">カラー ${cb('color')}</div><select name="color">${colorOptions()}</select></div>
         </div>
         <div class="fields-grid row-5" style="margin-top:10px">
-          <div class="field"><div class="field-label">商品種別<span style="font-weight:500;color:var(--ink-light);letter-spacing:0">（ふつうは自動判定。違うときだけ選ぶ）</span></div>
-            <select name="type_key">${typeOptions(isPC)}</select></div>
           <div class="field"><div class="field-label">テイスト</div>
             <select name="taste">${TASTE_LIST.map(t => `<option>${t}</option>`).join('')}</select></div>
         </div>
@@ -889,7 +885,7 @@ function buildCard(id) {
       <div class="tt-cond">
         <div class="tt-head">商品名<small>入力から自動で作る。直接直した場合はその内容を優先（「自動」で作り直し）</small></div>
         <div class="cond-row">
-          <textarea name="base_title" rows="2" oninput="markEdited(this,'title_edited');countTitle(this)" placeholder="ブランドやアイテム種別①を入力すると、ここに商品名ができる"></textarea>
+          <textarea name="base_title" rows="2" oninput="markEdited(this,'title_edited');countTitle(this)" placeholder="ブランドやアイテム種別を入力すると、ここに商品名ができる"></textarea>
           <div class="cond-btns"><button class="tt-copy" type="button" onclick="copyField(this,'base_title')">コピー</button><button class="tt-copy" type="button" onclick="resetAuto(this,'title_edited')">自動</button></div>
         </div>
         <div class="tt-count title-count"></div>
@@ -1089,11 +1085,12 @@ function getZone(xPct, yPct, side, type) {
   // トップス (tc/sc/jc)
   if (y < 20 && x > 28 && x < 72) return `${s}_首・衿`;
   // 脇下: 身頃の左右の端で、袖付けの脇の位置（イラストの種類ごとに違う）の少し上〜下
-  const ARMPIT = { tc: { y: 35, x0: 26, x1: 38 }, sc: { y: 48, x0: 20, x1: 34 }, jc: { y: 50, x0: 20, x1: 34 } }[type] || { y: 48, x0: 20, x1: 34 };
+  const ARMPIT = { tc: { y: 35, x0: 26, x1: 38 }, sc: { y: 48, x0: 20, x1: 34 }, jc: { y: 52, x0: 22, x1: 34 } }[type] || { y: 48, x0: 20, x1: 34 };
   if (y >= ARMPIT.y - 8 && y < ARMPIT.y + 16) {
     if (x >= ARMPIT.x0 && x < ARMPIT.x1)             return `${s}_脇下${onLeft}`;
     if (x > 100 - ARMPIT.x1 && x <= 100 - ARMPIT.x0) return `${s}_脇下${onRight}`;
   }
+  if (type === 'jc') { if (x < 21) return `${s}_${onLeft}袖`; if (x > 79) return `${s}_${onRight}袖`; }
   if (y < 50 && x < 28) return `${s}_${onLeft}袖`;
   if (y < 50 && x > 72) return `${s}_${onRight}袖`;
   const lr = x < 50 ? onLeft : onRight;
@@ -1230,10 +1227,10 @@ function typeOptions(isPC) {
     groups.map(g => `<optgroup label="${g}">` + list.filter(t => t.group === g).map(t => `<option value="${t.id}">${t.label}</option>`).join('') + '</optgroup>').join('');
 }
 function typeNorm(s) { return (s || '').normalize('NFKC').toLowerCase(); }
-// アイテム種別①②・検索ワードの文字と、タブ（品番の頭文字）から種別を判定する。判定ルールは「判定ルール.json」と共通
+// アイテム種別の文字と、タブ（品番の頭文字）から種別を判定する。判定ルールは「判定ルール.json」と共通
 function predictType(card) {
   const g = n => { const e = card.querySelector(`[name="${n}"]`); return e ? e.value : ''; };
-  const text = typeNorm([g('item_type'), g('item_type2'), g('keywords1'), g('keywords2')].join(' '));
+  const text = typeNorm([g('item_type')].join(' '));
   const tab = card.dataset.type, kind = tab === 'pc' ? 'P' : 'S';
   for (const r of TYPE_RULES) {
     if (r.kind !== kind) continue;
@@ -1254,9 +1251,9 @@ function typeNote(card) {
   const lbl = id => (TYPE_MASTER.find(t => t.id === id) || {}).label || '';
   if (e.options[0]) e.options[0].textContent = auto ? `自動で判定する（判定：${lbl(auto)}）` : '自動で判定する（まだ判定できません）';
   const id = manual || auto;
-  if (!id) return '<div class="tt-warn">商品種別を判定できません。アイテム種別①を入力するか、商品種別を選んでください。</div>';
-  const sub = TYPE_SUBS.find(x => x.type === id && new RegExp(x.pattern).test(typeNorm([...['item_type','item_type2','keywords1','keywords2','pattern'].map(n => (card.querySelector(`[name="${n}"]`) || {}).value)].join(' '))));
-  return `<div class="tt-type">商品種別：<b>${lbl(id)}</b>（${manual ? '手動で選択' : '自動判定'}）${manual && auto && manual !== auto ? `　※自動判定は「${lbl(auto)}」` : ''}${sub ? `　細分類：${sub.note}` : ''}　→ 商品名の末尾の記号（【26AWJK】など）に使います</div>`;
+  if (!id) return '<div class="tt-warn">商品種別を判定できません。アイテム種別を入力するか、カテゴリーを選んでください。</div>';
+  const sub = TYPE_SUBS.find(x => x.type === id && new RegExp(x.pattern).test(typeNorm([...['item_type','pattern'].map(n => (card.querySelector(`[name="${n}"]`) || {}).value)].join(' '))));
+  return `<div class="tt-type">カテゴリー：<b>${lbl(id)}</b>（${manual ? '手動で選択' : '自動判定'}）${manual && auto && manual !== auto ? `　※自動判定は「${lbl(auto)}」` : ''}${sub ? `　細分類：${sub.note}` : ''}　→ 商品名の末尾の記号（【26AWJK】など）に使います</div>`;
 }
 
 // ===== v3b: 状態文の自動生成 =====
@@ -1382,14 +1379,14 @@ function originJa(o) {
   return { 'USA': 'アメリカ', 'U.S.A.': 'アメリカ', 'UK': 'イギリス', 'U.K.': 'イギリス' }[t.toUpperCase()] || t;
 }
 
-// 商品名：[年代] [生産国] [英語ブランド] [種別①] [種別②] [柄] [カラー] メンズ[サイズ] [カナブランド] [検索ワード] 古着 ヴィンテージ [品番]【シーズン+カテゴリ】
+// 商品名：[年代] [生産国] [英語ブランド] [種別] [柄] [カラー] メンズ[サイズ] [カナブランド] 古着 ヴィンテージ [品番]【シーズン+カテゴリ】
 function buildTitle(card) {
   const g = n => fieldVal(card, n);
   if (!g('brand') && !g('item_type')) return '';
   const bp = brandParts(g('brand')), sz = sizeStr(card), era = g('era');
   const color = g('color').replace(/系$/, '');
-  let t = [era, g('origin'), bp.en, g('item_type'), g('item_type2'), g('pattern'), color, sz ? 'メンズ' + sz : '',
-           bp.jp, g('keywords1'), g('keywords2'), '古着', era ? 'ヴィンテージ' : '', g('hinsban')].filter(Boolean).join(' ');
+  let t = [era, g('origin'), bp.en, g('item_type'), g('pattern'), color, sz ? 'メンズ' + sz : '',
+           bp.jp, '古着', era ? 'ヴィンテージ' : '', g('hinsban')].filter(Boolean).join(' ');
   const season = (document.getElementById('meta-season').value || '').trim(), cc = catCode(effectiveType(card).id);
   if (season && cc) t += ` 【${season}${cc}】`;
   return t;
@@ -1648,7 +1645,7 @@ function loadData() {
 
 // ===== CSV出力 =====
 // 品番が自動採番されただけのカードは「未入力」とみなす
-const CONTENT_FIELDS = ['material','staff','intro','rank','price','size','origin','era','brand','item_type','item_type2','keywords1','keywords2','pattern','color','damage',
+const CONTENT_FIELDS = ['material','staff','intro','rank','price','size','origin','era','brand','item_type','pattern','color','damage',
                         'shoulder','body_width','length','sleeve','yuki','waist','rise','inseam','thigh','hem','total_length'];
 function fieldVal(card, n) { const el = card.querySelector(`[name="${n}"]`); return el ? el.value.trim() : ''; }
 function hasContent(card) {
@@ -1659,7 +1656,7 @@ function hasContent(card) {
 function missingList(cards) {
   return cards.map(card => {
     const isPC = card.dataset.type === 'pc';
-    const need = [['rank','状態ランク'], ['price','販売価格'], ['item_type','アイテム種別①'],
+    const need = [['rank','状態ランク'], ['price','販売価格'], ['item_type','アイテム種別'],
                   isPC ? ['waist','ウエスト'] : ['body_width','身幅']];
     const miss = need.filter(([n]) => !fieldVal(card, n)).map(([, label]) => label);
     if (!(+fieldVal(card, 'photo_n') > 0)) miss.push('写真');
@@ -1762,7 +1759,7 @@ function storedItems(tab) {
   try { return JSON.parse(localStorage.getItem(LS_KEY + tab))?.items || []; } catch (e) { return []; }
 }
 function itemMissing(it, tab) {
-  const need = [['rank', '状態ランク'], ['price', '販売価格'], ['item_type', 'アイテム種別①'], tab === 'pc' ? ['waist', 'ウエスト'] : ['body_width', '身幅'],
+  const need = [['rank', '状態ランク'], ['price', '販売価格'], ['item_type', 'アイテム種別'], tab === 'pc' ? ['waist', 'ウエスト'] : ['body_width', '身幅'],
                 ['base_title', '商品名'], ['base_desc', '商品説明']];
   const miss = need.filter(([n]) => !String(it[n] || '').trim()).map(([, l]) => l);
   if (!(+it.photo_n > 0)) miss.push('写真');
