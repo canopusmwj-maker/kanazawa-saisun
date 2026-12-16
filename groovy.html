@@ -1430,13 +1430,19 @@ function originJa(o) {
   return { 'USA': 'アメリカ', 'U.S.A.': 'アメリカ', 'UK': 'イギリス', 'U.K.': 'イギリス' }[t.toUpperCase()] || t;
 }
 
+/* 商品名用：国名だけなら「製」を付ける。入力が「〇〇製」ならそのまま */
+function originMade(o) {
+  const s = (o || '').trim();
+  return s && !/製$/.test(s) ? s + '製' : s;
+}
+
 // 商品名：[年代] [生産国] [英語ブランド] [種別] [柄] [カラー] メンズ[サイズ] [カナブランド] 古着 ヴィンテージ [品番]【シーズン+カテゴリ】
 function buildTitle(card) {
   const g = n => fieldVal(card, n);
   if (!g('brand') && !g('item_type')) return '';
   const bp = brandParts(g('brand')), sz = sizeStr(card), era = g('era');
   const color = g('color').replace(/系$/, '');
-  let t = [era, g('origin'), bp.en, g('item_type'), g('pattern'), color, sz ? 'メンズ' + sz : '',
+  let t = [era, originMade(g('origin')), bp.en, g('item_type'), g('pattern'), color, sz ? 'メンズ' + sz : '',
            bp.jp, '古着', era ? 'ヴィンテージ' : '', g('hinsban')].filter(Boolean).join(' ');
   const season = (document.getElementById('meta-season').value || '').trim(), cc = effCat(card).code;
   if (season && cc) t += ` 【${season}${cc}】`;
